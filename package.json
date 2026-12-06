@@ -1,0 +1,17 @@
+{
+  "name": "lale-kahvesi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lale Kahvesi - Türk kahvehanesi işletme oyunu",
+  "scripts": {
+    "sync": "npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@capacitor-community/admob": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}
