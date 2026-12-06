@@ -69,6 +69,7 @@ button{font-family:inherit}
 .row button,.close,.btn{min-width:84px;height:44px;border:0;border-radius:12px;background:var(--tq);color:#fff;font:800 16px "Baloo 2";cursor:pointer;white-space:nowrap;padding:0 12px}
 .row button:disabled,.btn:disabled{opacity:.4}
 .close{width:100%;margin-top:12px;background:#6a3a1c}
+.x{position:sticky;top:-6px;float:right;z-index:2;width:44px;height:44px;margin:-6px -6px 0 8px;border:0;border-radius:50%;background:#6a3a1c;color:#fff;font:800 20px "Baloo 2";cursor:pointer;box-shadow:0 2px 0 #0003}
 .name{display:flex;gap:8px;margin-top:8px}.name input{flex:1;height:44px;border:2px solid #e0c8a0;border-radius:12px;padding:0 12px;font:700 16px "Baloo 2";background:#fff;color:#2a1608;-webkit-text-fill-color:#2a1608;user-select:text;-webkit-user-select:text;color-scheme:light}
 .sum .card{padding-top:6px}
 .handle{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;border:0;background:none;padding:4px 0 8px;cursor:grab;touch-action:none;color:#8a5a10;font:700 13px "Baloo 2"}
@@ -402,7 +403,7 @@ function openOffice(kind){
       <div class="row"><div><b>Ses</b><span>Efekt sesleri</span></div><button id="mute">${G.mute?'Kapalı':'Açık'}</button></div>
       <div class="row"><div><b>Baştan başla</b><span>Tüm şehirlerdeki ilerleme silinir</span></div><button id="reset">Sıfırla</button></div>`;
   }
-  $('#card').innerHTML=h+`<button class="close" id="close">Kapat</button>`;$('#sheet').hidden=false;
+  $('#card').innerHTML='<button class="x" id="close" aria-label="Kapat">✕</button>'+h+`<button class="close" id="close">Kapat</button>`;$('#sheet').hidden=false;$('#card').scrollTop=0;
 }
 function closeOffice(){officeOpen=null;$('#sheet').hidden=true}
 function order(t,free){const p=PR[t].pack;if(!free){if(S.money<p.c)return false;S.money-=p.c;S.ds.exp+=p.c;S.pend.push(t)}spawnCourier(t);return true}
@@ -423,8 +424,8 @@ $('#card').addEventListener('click',e=>{
 $('#card').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='nm')$('#nmSave').click()});
 $('#gear').addEventListener('click',()=>{actx();openOffice('ayar')});
 function openTasks(){officeOpen='gorev';const rows=MS.map((m,i)=>{const st=i<S.mi?'done':i===S.mi?'cur':'';const r=15+i*15;return `<div class="mrow ${st}"><span>${i<S.mi?'✔':i===S.mi?'▶':i+1}</span><b>${esc(m.t)}</b><span>+${r} ₺</span></div>`}).join('');
-  const cm=mission();$('#card').innerHTML=`<h2>Görevler</h2><p class="sub">${Math.min(S.mi,MS.length)}/${MS.length} tamamlandı${S.mi===0||mission().k==='id'?'':` · şu anki: ${Math.min(S.mp,cm.n)}/${cm.n}`}</p>${rows}<button class="close" id="close">Kapat</button>`;$('#sheet').hidden=false;
-  const c=$('#card .cur');if(c)c.scrollIntoView({block:'center'})}
+  const cm=mission();$('#card').innerHTML=`<button class="x" id="close" aria-label="Kapat">✕</button><h2>Görevler</h2><p class="sub">${Math.min(S.mi,MS.length)}/${MS.length} tamamlandı${S.mi===0||mission().k==='id'?'':` · şu anki: ${Math.min(S.mp,cm.n)}/${cm.n}`}</p>${rows}<button class="close" id="close">Kapat</button>`;$('#sheet').hidden=false;
+  const card=$('#card'),c=card.querySelector('.cur');card.scrollTop=c?Math.max(0,c.offsetTop-card.clientHeight/2):0}
 $('#tasksBtn').addEventListener('click',()=>{actx();openTasks()});$('#mis').addEventListener('click',()=>{actx();openTasks()});
 
 /* ---------- bilgisayar: tam ekran market ---------- */
@@ -604,7 +605,7 @@ function carUpdate(dt){
 /* ---------- oyuncu ---------- */
 const keys={};let joy=null;
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.key.toLowerCase()]=1;actx()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
-cv.addEventListener('pointerdown',e=>{actx();cv.setPointerCapture(e.pointerId);joy={ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointerdown',e=>{actx();if(officeOpen==='gorev'||officeOpen==='ayar')closeOffice();cv.setPointerCapture(e.pointerId);joy={ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY}});
 cv.addEventListener('pointermove',e=>{if(joy){joy.x=e.clientX;joy.y=e.clientY}});
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>joy=null));
 function input(){
