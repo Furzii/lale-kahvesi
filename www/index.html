@@ -592,6 +592,7 @@ function openOffice(kind){
       <div class="row"><div><b>Buton boyutu</b></div>${seg('size',[['0.8','Küçük'],['1','Orta'],['1.25','Büyük']],ct.size)}</div>
       <div class="row"><div><b>Titreşim</b><span>Para toplarken ve servis yaparken</span></div><button id="vib">${G.noVib?'Kapalı':'Açık'}</button></div>
       <div class="row"><div><b>Ses</b><span>Efekt sesleri</span></div><button id="mute">${G.mute?'Kapalı':'Açık'}</button></div>
+      ${TR?`<div class="row"><div><b>Kolbastı müziği</b><span>${kbName?'Seçili: '+esc(kbName):'Telefonundaki bir şarkıyı seç, maç kazanılınca o çalsın. Dosya sadece bu cihazda kalır.'}</span></div><span style="display:flex;gap:6px"><button id="kbPick">Seç</button>${kbName?'<button id="kbDel" style="background:#b8361a;min-width:0">Sil</button>':''}</span></div><input type="file" id="kbFile" accept="audio/*" hidden>`:''}
       <h3>KAFE</h3>
       <div class="row" style="display:block"><b>${esc(CITY.n)} şubesinin adı</b><span style="font-size:13px;opacity:.75;display:block">Her şubeye ayrı isim verebilirsin</span><div class="name"><input id="nm" maxlength="20" value="${esc(nm())}" aria-label="Şubenin adı"><button class="btn" id="nmSave">Kaydet</button></div></div>
       <div class="row"><div><b>Gizlilik ve destek</b><span>Sorular ve gizlilik politikası</span></div><span style="display:flex;gap:6px"><a class="btn" style="display:grid;place-items:center;text-decoration:none;min-width:0" href="https://lale-kahvesi.vercel.app/destek" target="_blank" rel="noopener">Destek</a><a class="btn" style="display:grid;place-items:center;text-decoration:none;min-width:0;background:#6a3a1c" href="https://lale-kahvesi.vercel.app/privacy" target="_blank" rel="noopener">Gizlilik</a></span></div>
@@ -610,6 +611,8 @@ $('#card').addEventListener('click',e=>{
   if(b.dataset.kpgo){if(S.kp||!kpOpen()||!kpValid())return;S.money-=kpSel.st;S.kp={r:kpSel.r,g:kpSel.g,st:kpSel.st,odd:kpOdd(kpSel)};kpSel={r:null,g:null,st:kpSel.st};beep(990,.1);buzz(20);toast('🎟️ Kupon oynandı, iyi şanslar!');store();openOffice('kupon');return}
   if(b.dataset.ct){const ct=CT(),k=b.dataset.ct,v=b.dataset.v;ct[k]=k==='fixed'?v==='true':k==='size'?+v:v;G.ctrl=ct;store();beep(700,.05);openOffice('ayar');return}
   if(b.id==='vib'){G.noVib=!G.noVib;store();b.textContent=G.noVib?'Kapalı':'Açık';buzz(30);return}
+  if(b.id==='kbPick'){$('#kbFile').click();return}
+  if(b.id==='kbDel'){kbDel();return}
   if(b.id==='mute'){G.mute=!G.mute;store();b.textContent=G.mute?'Kapalı':'Açık';$('#snd').textContent='Ses: '+(G.mute?'Kapalı':'Açık');return}
   if(b.id==='nmSave'){const v=$('#nm').value.trim().slice(0,20);S.name=v||'Lale Kahvesi';document.title=nm();$('#tName').textContent=nm();store();toast(CITY.n+' şubesinin adı: '+nm());openOffice('ayar');return}
   if(b.id==='reset'){if(b.dataset.sure){try{localStorage.removeItem(GKEY)}catch(e){}location.reload()}else{b.dataset.sure=1;b.textContent='Emin misin?'}return}
@@ -1173,7 +1176,18 @@ function playKolbastiOld(){const a=ac;if(!a||G.mute)return;crowdInit();const v=M
   for(let i=0;i<48;i++){const t0=t+i*b;
     if(i%4===0||i%4===3)note(t0,120,.22,'sine',.22*v,48);else noiseHit(t0,.06,.12*v,2500);
     if(i%2===0)note(t0,mel[(i/2)%16],b*1.8,'sawtooth',.035*v);}}
-function playKolbasti(){const a=ac;if(!a||G.mute)return;crowdInit();const v=Math.max(.3,macVol()),t=a.currentTime+.15,b=.17;
+/* oyuncunun kendi seçtiği kolbastı dosyası: IndexedDB'de, sadece bu cihazda */
+let kbBuf=null,kbName=null;
+const kbDB=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('lalekahvesi-muzik',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+async function kbLoad(){try{const db=await kbDB(),v=await new Promise(r=>{const q=db.transaction('m').objectStore('m').get('kolbasti');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)});if(v&&v.blob){kbName=v.name;kbBuf=v.blob}}catch(e){}}
+async function kbSave(file){try{const db=await kbDB();await new Promise((r,j)=>{const t=db.transaction('m','readwrite');t.objectStore('m').put({name:file.name,blob:file},'kolbasti');t.oncomplete=r;t.onerror=()=>j(t.error)});kbName=file.name;kbBuf=file;toast('Kolbastı müziği seçildi 🥁');if(officeOpen==='ayar')openOffice('ayar')}catch(e){toast('Dosya kaydedilemedi')}}
+async function kbDel(){try{const db=await kbDB();db.transaction('m','readwrite').objectStore('m').delete('kolbasti')}catch(e){}kbBuf=null;kbName=null;kbDec=null;toast('Kendi müziğin silindi');openOffice('ayar')}
+let kbDec=null;
+async function kbPlay(v){const a=ac;if(!a||!kbBuf)return false;try{if(!kbDec||kbDec.src!==kbBuf)kbDec={src:kbBuf,buf:await a.decodeAudioData(await kbBuf.arrayBuffer())};const s2=a.createBufferSource(),g=a.createGain(),t=a.currentTime;s2.buffer=kbDec.buf;g.gain.setValueAtTime(.9*v,t);g.gain.setValueAtTime(.9*v,t+14);g.gain.linearRampToValueAtTime(0,t+15.5);s2.connect(g);g.connect(a.destination);s2.start(t);s2.stop(t+15.6);return true}catch(e){return false}}
+$('#card').addEventListener('change',e=>{if(e.target.id==='kbFile'&&e.target.files&&e.target.files[0]){const f=e.target.files[0];if(f.size>25e6){toast('Dosya çok büyük (en fazla 25 MB)');return}kbSave(f)}});
+kbLoad();
+function playKolbasti(){const a=ac;if(!a||G.mute)return;crowdInit();if(kbBuf){kbPlay(Math.max(.4,macVol())).then(ok=>{if(!ok)playKolbastiSynth()});return}playKolbastiSynth()}
+function playKolbastiSynth(){const a=ac;if(!a||G.mute)return;const v=Math.max(.3,macVol()),t=a.currentTime+.15,b=.17;
   const D=587,E=659,F=698,G5=784,A=880,Bb=932,C=1047,D6=1175;
   const pA=[A,A,G5,A,Bb,A,G5,F,G5,G5,F,G5,A,G5,F,E],pB=[D,E,F,G5,A,G5,F,E,F,E,D,E,F,E,D,D],pC=[D6,C,Bb,A,Bb,A,G5,A,C,Bb,A,G5,A,G5,F,E];
   const mel=[...pA,...pA,...pB,...pC,...pA,...pB];
