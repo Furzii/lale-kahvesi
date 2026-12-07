@@ -1,5 +1,6 @@
 # Lale Kahvesi · Codemagic iOS derleme ve App Store Connect'e yükleme
 # Değiştirmen gereken 3 yer var, hepsi "DEĞİŞTİR" yazan satırlarda.
+# Uygulama yalnızca iPhone içindir (iPad ekran görüntüsü gerekmez).
 workflows:
   ios-appstore:
     name: iOS · App Store
@@ -50,6 +51,10 @@ workflows:
         script: |
           ICONDIR=ios/App/App/Assets.xcassets/AppIcon.appiconset
           for f in $ICONDIR/*.png; do cp resources/icon-1024.png "$f"; done
+      - name: Açılış ekranı görseli
+        script: |
+          SPDIR=ios/App/App/Assets.xcassets/Splash.imageset
+          if [ -d "$SPDIR" ]; then for f in $SPDIR/*.png; do cp resources/splash-2732.png "$f"; done; fi
       - name: İmzalama profillerini uygula
         script: xcode-project use-profiles
       - name: Derleme numarası
@@ -59,9 +64,9 @@ workflows:
       - name: IPA oluştur
         script: |
           if [ -d ios/App/App.xcworkspace ]; then
-            xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App
+            xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App --archive-xcargs "TARGETED_DEVICE_FAMILY=1"
           else
-            xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+            xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App --archive-xcargs "TARGETED_DEVICE_FAMILY=1"
           fi
     artifacts:
       - build/ios/ipa/*.ipa

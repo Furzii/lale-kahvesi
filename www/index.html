@@ -21,10 +21,15 @@
 :root{--tq:#2e8b8f;--brass:#e8b04a;--tea:#b8361a;--cream:#fff6e6;--ink:#2a1608;--green:#4caf50}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden}
-body{background:#d9a06a;font:16px/1.35 "Baloo 2",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:none}
+body{background:#d9a06a;font:16px/1.35 "Baloo 2",ui-rounded,"SF Pro Rounded",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
 button{font-family:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+/* uygulamada kaydı iOS'un kalıcı deposundan geri yükle (tarayıcı deposu silinmişse) */
+(function(){try{var P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Preferences,K='lalekahvesi-v4';if(!P||localStorage.getItem(K)||sessionStorage.getItem('prefsync'))return;sessionStorage.setItem('prefsync','1');
+P.get({key:K}).then(function(r){if(r&&r.value){localStorage.setItem(K,r.value);location.reload()}})}catch(e){}})();
+</script>
 </head>
 <body>
 <style>
@@ -210,7 +215,8 @@ const WALL=TH.wall;
 document.body.style.background=TH.ground;
 for(const f of CITY.free||[])if(!S.un.includes(f)){S.un.push(f);S.inv[f]=Math.max(S.inv[f],40)}
 const LOADED=G.cur;let leaving=false;
-const store=()=>{if(leaving)return;try{G.c[LOADED]=S;localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}};
+const PREF=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences;
+const store=()=>{if(leaving)return;try{G.c[LOADED]=S;const v=JSON.stringify(G);localStorage.setItem(GKEY,v);if(PREF)PREF.set({key:GKEY,value:v}).catch(()=>{})}catch(e){}};
 const has=id=>S.un.includes(id);
 document.title=G.name;
 
@@ -487,6 +493,7 @@ function openOffice(kind){
   }else{
     h=`<h2>Ayarlar</h2><p class="sub">${esc(G.name)} · ${esc(CITY.n)} şubesi</p>
       <div class="row" style="display:block"><b>Kafenin adı</b><div class="name"><input id="nm" maxlength="20" value="${esc(G.name)}" aria-label="Kafenin adı"><button class="btn" id="nmSave">Kaydet</button></div></div>
+      <div class="row"><div><b>Gizlilik ve destek</b><span>Sorular ve gizlilik politikası</span></div><span style="display:flex;gap:6px"><a class="btn" style="display:grid;place-items:center;text-decoration:none;min-width:0" href="https://lale-kahvesi.vercel.app/destek" target="_blank" rel="noopener">Destek</a><a class="btn" style="display:grid;place-items:center;text-decoration:none;min-width:0;background:#6a3a1c" href="https://lale-kahvesi.vercel.app/privacy" target="_blank" rel="noopener">Gizlilik</a></span></div>
       <div class="row"><div><b>Ses</b><span>Efekt sesleri</span></div><button id="mute">${G.mute?'Kapalı':'Açık'}</button></div>
       <div class="row"><div><b>Baştan başla</b><span>Tüm şehirlerdeki ilerleme silinir</span></div><button id="reset">Sıfırla</button></div>`;
   }
@@ -989,6 +996,7 @@ function update(dt){
   T+=dt;warnT-=dt;
   for(const s of STN)if(stOn(s)&&s.stock<stMax(s)&&S.inv[s.type]>0){s.t+=dt;if(s.t>=stInt(s)){s.t=0;s.stock++;S.inv[s.type]--}}
   if(dw.n>0){dw.t+=dt;if(dw.t>=dwInt()){dw.t=0;dw.n--}}else dw.t=0;
+  {const t=LY.main,pileSum=Object.values(piles).reduce((a2,p)=>a2+p.v,0);if(!closed&&S.inv[t]<=0&&!S.pend.includes(t)&&S.money+pileSum<PR[t].pack.c&&S.ds.loan!==t&&STN.every(s=>s.type!==t||s.stock===0)){S.ds.loan=t;S.pend.push(t);spawnCourier(t);banner('Toptancı veresiye gönderdi: 1 '+PR[t].pack.l.toLowerCase(),3000)}}
   if(S.auto)for(const t of products())if(S.inv[t]<15&&!S.pend.includes(t)&&S.money>=PR[t].pack.c)order(t);
   if(!closed){spawnT-=dt;if(spawnT<=0){spawnT=Math.max(1.4,5.5-S.day*.45)*(0.7+Math.random()*.6)*(4/Math.max(1.5,S.rating))*(CITY.spawnMul||1)*(CITY.morning&&S.dayT<DAYLEN*3/13?.5:1);if(queue.length<7)spawnCustomer()}}
   playerUpdate(dt);staff.forEach(s=>staffUpdate(s,dt));customers.forEach(c=>custUpdate(c,dt));customers=customers.filter(c=>!c.gone);
@@ -1015,7 +1023,7 @@ $('#tName').textContent=G.name;$('#tSub').textContent=CITY.n+' şubesi · '+S.da
 $('#play').addEventListener('click',()=>{actx();$('#title').hidden=true;paused=false;last=performance.now();beep(660,.1);setTimeout(()=>beep(990,.15),90)});
 $('#snd').addEventListener('click',()=>{G.mute=!G.mute;store();$('#snd').textContent='Ses: '+(G.mute?'Kapalı':'Açık')});
 requestAnimationFrame(frame);
-window.__game={play(){$('#play').click()},S,G,player,shelf,wshelf,TB,piles,STN,queue,staff,dw,customers:()=>customers,cars:()=>cars,unlockAll(ids){ids.forEach(i=>has(i)||S.un.push(i));buildSolids();syncStaff()},ZD};
+window.__game={step(n){for(let i=0;i<n;i++)update(.05)},newDay(){newDay()},get closed(){return closed},get summaryShown(){return summaryShown},play(){$('#play').click()},S,G,player,shelf,wshelf,TB,piles,STN,queue,staff,dw,customers:()=>customers,cars:()=>cars,unlockAll(ids){ids.forEach(i=>has(i)||S.un.push(i));buildSolids();syncStaff()},ZD};
 }
 </script>
 </body>
