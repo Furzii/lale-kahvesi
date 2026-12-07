@@ -906,7 +906,10 @@ function person(o,body,skin,hair,opt={}){
   if(opt.jersey){ctx.save();ctx.beginPath();ctx.roundRect(sx-8,sy-27,16,17,6);ctx.clip();for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#8fc3e8':'#7a1f2e';ctx.fillRect(sx-8+i*4,sy-27,4,17)}ctx.restore();
     if(back){ctx.font='800 8px "Baloo 2",sans-serif';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#7a1f2e';ctx.strokeText('61',sx,sy-15);ctx.fillStyle='#fff';ctx.fillText('61',sx,sy-15)}
     else{ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(sx-3,sy-27);ctx.lineTo(sx,sy-24);ctx.lineTo(sx+3,sy-27);ctx.fill()}}
-  if(opt.apron&&!back&&!opt.jersey){ctx.fillStyle=opt.apron;ctx.beginPath();ctx.roundRect(sx-6,sy-21,12,12,3);ctx.fill()}
+  if(opt.kit){ctx.save();ctx.beginPath();ctx.roundRect(sx-8,sy-27,16,17,6);ctx.clip();const ex=back?sx-6:sx;ctx.fillStyle='#7a1f2e';ctx.fillRect(ex,sy-27,2.5,17);ctx.fillStyle='#8fc3e8';ctx.fillRect(ex+2.5,sy-27,2,17);ctx.restore();
+    ctx.fillStyle='#8fc3e8';ctx.beginPath();ctx.roundRect(sx-6.5,sy-27.5,13,4,2);ctx.fill();
+    if(back){ctx.font='800 8px "Baloo 2",sans-serif';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#7a1f2e';ctx.strokeText('61',sx-1,sy-15);ctx.fillStyle='#fff';ctx.fillText('61',sx-1,sy-15)}}
+  if(opt.apron&&!back&&!opt.jersey&&!opt.kit){ctx.fillStyle=opt.apron;ctx.beginPath();ctx.roundRect(sx-6,sy-21,12,12,3);ctx.fill()}
   if(opt.tie&&!back){ctx.fillStyle=opt.tie;ctx.fillRect(sx-1.5,sy-25,3,10)}
   if(back)armBack();
   if(carry){line(sx-6*f,sy-22,sx+7*f,sy-15,dark,3.6);line(sx+6*f,sy-22,sx+10*f,sy-15,dark,3.6)}
@@ -1095,7 +1098,7 @@ function draw(){
     else if(c.st==='sit')text('♥',p[0],p[1]-40,14,'#e2483a','#fff')}]));
   couriers.forEach(o=>L.push([o.x+o.y,()=>person(o,'#e8b04a','#d9a273','#2a1a10',{box:o.st==='in',leg:'#2a3a5a'})]));
   staff.forEach(s=>L.push([s.x+s.y,()=>{const fm=TR&&s.role==='garson';person(s,fm?'#8fc3e8':s.role==='garson'?'#2e8b8f':'#6a3a1c','#d9a273','#2a1a10',{apron:'#ffffff',jersey:fm,stack:s.stack,leg:fm?'#f2f2f2':'#2a1a10'})}]));
-  L.push([player.x+player.y,()=>person(player,'#b8361a','#f2c9a0','#2a1a10',{apron:'#fff6e6',fes:true,stack:player.stack,ring:true,max:capP(),leg:'#2a1a10'})]);
+  L.push([player.x+player.y,()=>person(player,TR?'#f08a3a':'#b8361a','#f2c9a0','#2a1a10',{apron:'#fff6e6',kit:TR,fes:true,stack:player.stack,ring:true,max:capP(),leg:TR?'#7a1f2e':'#2a1a10'})]);
   L.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());
   if(hasD('avize'))for(const t of TB)if(tableOn(t)){const top=P(t.x,t.y,3.2),p=P(t.x,t.y,2.3);line(top[0],top[1],p[0],p[1]-6,'#6a3a1c',1.5);ctx.fillStyle='#ffd34d33';ctx.beginPath();ctx.arc(p[0],p[1]+4,16,0,7);ctx.fill();ctx.fillStyle='#c8682e';ctx.beginPath();ctx.moveTo(p[0]-9,p[1]+3);ctx.lineTo(p[0]+9,p[1]+3);ctx.lineTo(p[0]+4,p[1]-6);ctx.lineTo(p[0]-4,p[1]-6);ctx.fill();ell(p[0],p[1]+4,5,2.5,'#ffe9a0')}
   if(LY.ts)for(const t of TB){const g=t.occ;if(!g||g.phase!=='order'||!g.orders.length)continue;const p=P(t.x,t.y,1.9),cnt={};g.orders.forEach(o=>cnt[o]=(cnt[o]||0)+1);const ks=Object.keys(cnt),w=ks.length*30+10;
