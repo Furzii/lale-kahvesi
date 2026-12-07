@@ -585,7 +585,7 @@ function openOffice(kind){
   }else if(kind==='kupon'){h=kuponHTML()
   }else{
     const ct=CT(),seg=(k,opts,cur)=>`<span class="seg">${opts.map(([v,l])=>`<button data-ct="${k}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</span>`;
-    h=`<h2>Ayarlar</h2><p class="sub">${esc(nm())} · ${esc(CITY.n)} şubesi</p>
+    h=`<h2>Ayarlar</h2><p class="sub">${esc(nm())} · ${esc(CITY.n)} şubesi · sürüm 8 Ara</p>
       <h3>KONTROLLER</h3>
       <div class="row"><div><b>Hareket butonu</b><span>${ct.fixed?'Ekranda sabit durur, ona dokunup sürükle':'Ekranın neresine basarsan orada çıkar'}</span></div>${seg('fixed',[['false','Serbest'],['true','Sabit']],ct.fixed)}</div>
       ${ct.fixed?`<div class="row"><div><b>Butonun yeri</b></div>${seg('side',[['left','Sol'],['center','Orta'],['right','Sağ']],ct.side)}</div>`:''}
@@ -1093,16 +1093,19 @@ function macUpdate(dt){if(!macOn())return;
   if(closed)return;
   if(MT.end>0){MT.end-=dt;if(MT.end<=0){MT.min=0;MT.h=0;MT.a=0;macWhistle(1)}return}
   const pm=MT.min;MT.min+=dt/1.3;
-  if(Math.floor(MT.min)>Math.floor(pm)&&MT.min>2&&Math.random()<.035){macGoal(Math.random()<.5)}
+  if(Math.floor(MT.min)>Math.floor(pm)&&MT.min>2&&Math.random()<.035){macGoal(Math.random()<homeP())}
   if(MT.min>=90){MT.min=90;MT.end=18;macWhistle(3);macFull()}
   if(MT.party>0)MT.party-=dt;
   if(dist(player.x,player.y,LY.mac.gx,7)<9||inMac(player.x,player.y)){MT.clap-=dt;if(MT.clap<=0&&macGroups().length){MT.clap=7+Math.random()*6;macChant()}}}
 function macGoal(home){const gs=macGroups();if(home){MT.h++;MT.cel=3.2;crowdBoost(1);for(const t of gs){const g=t.occ;g.goal=(g.goal||0)+Math.round(g.members.length*3*kaz());float(t.x,t.y,'GOOOL!','#ffe17a');g.members.forEach(c=>c.jump=2.4+Math.random()*.6)}
     if(gs.length){beep(233,.9,'sawtooth',.05);setTimeout(()=>beep(233,.9,'sawtooth',.05),450);buzz(60)}}
   else{MT.a++;MT.sad=2.5;crowdBoost(-1);for(const t of gs)float(t.x,t.y,'Off be!','#ff8a7a')}}
+const homeP=()=>{const f=(S.form||[]).slice(-2);if(f.length===2&&f[0]===f[1])return f[0]==='G'?.4:f[0]==='M'?.6:.5;return .5};
+const formHTML=()=>(S.form||[]).slice(-5).map(r=>`<b style="display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;margin-right:4px;color:#fff;font-size:13px;background:${r==='G'?'#2d7a2f':r==='M'?'#b8361a':'#8a8a8a'}">${r}</b>`).join('')||'<span>Henüz maç oynanmadı</span>';
 function macFull(){const gs=macGroups(),win=MT.h>MT.a,lose=MT.h<MT.a;
+  S.form=(S.form||[]).concat(win?'G':lose?'M':'B').slice(-10);
   kuponResolve();
-  if(!gs.length){if(win)toast('Maç bitti: bordo-mavi kazandı '+MT.h+'-'+MT.a);return}
+  if(!gs.length){toast('Maç bitti: '+(win?'kazandık':lose?'kaybettik':'berabere')+' '+MT.h+'-'+MT.a);store();return}
   if(win){MT.party=10;banner('Kazandık '+MT.h+'-'+MT.a+'! Kolbastı başlasın 🥁',3000);playKolbasti();
     for(const t of gs){t.occ.goal=(t.occ.goal||0)+Math.round(t.occ.members.length*6*kaz());float(t.x,t.y,'Kolbastı! 🥁','#ffe17a');t.occ.tm=Math.max(t.occ.tm,10)}}
   else if(lose){const occ=gs.slice().sort(()=>Math.random()-.5),n=Math.min(occ.length,1+(Math.random()*2|0)+(occ.length>4?1:0));S.brk=S.brk||[];
@@ -1131,7 +1134,7 @@ function kuponResolve(){const k=S.kp;if(!k)return;const tot=MT.h+MT.a,res=MT.h>M
   else toast('🎟️ Kupon yattı ('+MT.h+'-'+MT.a+')');
   if(officeOpen==='kupon')openOffice('kupon');store()}
 function kuponHTML(){const k=S.kp,st=MT.end>0?'Maç bitti · yeni maç birazdan':Math.floor(MT.min)+'. dakika · BORDO-MAVİ '+MT.h+' - '+MT.a+' RAKİP';
-  let h=`<h2>🎟️ Kupon</h2><p class="sub">${st}</p>`;
+  let h=`<h2>🎟️ Kupon</h2><p class="sub">${st}</p><div class="row"><div><b>Son maçlar</b><span style="margin-top:4px">${formHTML()}</span></div></div>`;
   if(k){h+=`<div class="row"><div><b>Kuponun oynandı</b><span>${[k.r&&KPL.r[k.r],k.g&&KPL.g[k.g]].filter(Boolean).join(' + ')} · Oran ${k.odd.toFixed(2)} · Yatırılan ${fmt(k.st)} ₺</span></div><b style="color:#2d7a2f">${fmt(Math.round(k.st*k.odd))} ₺</b></div><p class="sub">Sonuç maç bitince belli olur.</p>`;return h}
   if(!kpOpen())return h+`<p class="sub">Bu maçın kuponları 20. dakikada kapandı. Maç bitince yeni maça kupon yapabilirsin.</p>`;
   const opt=(g,v)=>`<button data-kp="${g}:${v}" class="${kpSel[g]===v?'on':''}">${KPL[g][v]} · ${ODDS[g][v].toFixed(2)}</button>`;
