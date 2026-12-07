@@ -227,7 +227,10 @@ document.title=nm();
 
 /* ---------- ses ---------- */
 let ac;
-const actx=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac};
+const actx=()=>{try{if(ac&&ac.state==='closed'){ac=null;crowd=null}ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}}catch(e){}return ac};
+['pointerdown','touchend','click','keydown'].forEach(k=>document.addEventListener(k,()=>{if(ac)actx()},{capture:true,passive:true}));
+addEventListener('visibilitychange',()=>{if(!document.hidden&&ac)actx()});
+addEventListener('pageshow',()=>{if(ac)actx()});
 function beep(f,d=.1,type='triangle',v=.08,slide){const a=ac;if(!a||G.mute)return;try{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+d);g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
 const buzz=ms=>{if(G.noVib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const CT=()=>Object.assign({fixed:false,side:'left',size:1},G.ctrl||{});
