@@ -190,8 +190,11 @@ try{const g=JSON.parse(localStorage.getItem(GKEY)||'null');if(g&&g.c)G=Object.as
 let S=fresh();
 if(G.c[G.cur]){const s=G.c[G.cur];S=Object.assign(fresh(),s);for(const k of ['up','staff','sup','lv','inv','ds'])S[k]=Object.assign(fresh()[k],s[k]||{})}
 G.c[G.cur]=S;
-for(const id in G.c){if(id==='istanbul')continue;const b=G.c[id];if(!b.ver&&b.mi>=19&&(b.un||[]).length>=15){const n=fresh();n.money=150;n.ver=2;G.c[id]=n;if(id===G.cur)S=n}else b.ver=2}
+for(const id in G.c){if(id==='istanbul')continue;const b=G.c[id];if(!b.ver&&b.mi>=19&&(b.un||[]).length>=15){const n=fresh();delete n.money;n.ver=2;G.c[id]=n;if(id===G.cur)S=n}else b.ver=2}
 if(G.cur!=='istanbul')S.ver=2;
+if(G.money==null){G.money=Object.values(G.c).reduce((a,b)=>a+(b.money||0),0);for(const id in G.c)G.c[id].money=0}
+for(const id in G.c)delete G.c[id].money;
+Object.defineProperty(S,'money',{get(){return G.money},set(v){G.money=v},enumerable:false,configurable:true});
 if(!CITIES.some(c=>c.id===G.cur))G.cur='istanbul';
 const CITY=CITIES.find(c=>c.id===G.cur);
 const TH={
@@ -327,6 +330,11 @@ const ZD=(IZ?[
  ...[9,10,11,12].map((n,k)=>({id:'masa'+n,p:640+k*110,x:zx(n-1),y:zy(n-1),l:'Masa',req:'masa'+(n-1)}))
 ]).map(z=>({...z,paid:0}));
 const done=()=>ZD.filter(z=>has(z.id)).length,complete=()=>done()>=ZD.length;
+const zTotal=id=>id===CITY.id?ZD.length:id==='izmir'?13:20;
+const zDone=id=>id===G.cur?done():(G.c[id].un||[]).length;
+const unfinished=()=>Object.keys(G.c).filter(id=>zDone(id)<zTotal(id));
+const canExpand=()=>unfinished().length===0;
+const cityName=id=>(CITIES.find(c=>c.id===id)||{}).n||id;
 const COUNTER=IZ?{x:4.5,y:6.75,w:5,d:.8,cx:7,cy:7.15}:{x:5,y:3,w:3.5,d:1,cx:6.75,cy:3.5};
 const CASH=IZ?{x:7,y:6}:{x:6.75,y:2.3},DW=IZ?{x:12.4,y:3.4,w:1.4,d:.95}:{x:3.1,y:12.9,w:1.4,d:.95},EXIT=IZ?{x:8,y:17.2}:{x:11,y:17.2};
 const WT={x:20.7,y:11.7,w:.85,d:2.8},WIN={x:20.05,y:13.1};
@@ -457,7 +465,7 @@ let bannerT;function banner(t,ms=1800){const b=$('#banner');b.textContent=t;b.hi
 let toastT;function toast(t,ms=1800){const b=$('#toast');b.textContent=t;b.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>b.hidden=true,ms)}
 function float(x,y,t,c='#9eff7a'){floats.push({x,y,t,c,life:1})}
 let lastHud='';function hudTop(){const k=S.money+'|'+S.rating.toFixed(1)+'|'+done();if(k===lastHud)return;lastHud=k;$('#money').textContent=fmt(S.money)+' ₺';$('#star').textContent='★ '+S.rating.toFixed(1);
-  const c=complete();$('#mapLk').textContent=c||Object.keys(G.c).length>1?'':done()+'/'+ZD.length;$('#mapBtn').classList.toggle('ready',c&&Object.keys(G.c).length<2)}
+  const c=complete();$('#mapLk').textContent=c||Object.keys(G.c).length>1?'':done()+'/'+ZD.length;$('#mapBtn').classList.toggle('ready',canExpand())}
 const fmt=n=>n>=10000?(n/1000).toFixed(1)+'K':String(Math.floor(n));
 const pips=l=>`<div class="pips">${'●'.repeat(l)}${'○'.repeat(5-l)}</div>`;
 const cost=(b,l,e=1.6)=>Math.round(b*Math.pow(l+1,e));
@@ -593,7 +601,7 @@ const OUT=[[40.65,26.05],[41.3,26.35],[41.72,26.35],[42.0,27.6],[41.55,28.2],[41
 const MX=lo=>(lo-25.6)*50,MY=la=>(42.3-la)*62;
 let mapSel=null;
 function openMap(){
-  if(!complete()&&Object.keys(G.c).length<2){toast(`Haritayı açmak için dükkanı tamamen geliştir (${done()}/${ZD.length})`,2400);return}
+  if(!canExpand()&&Object.keys(G.c).length<2){toast(`Haritayı açmak için dükkanı tamamen geliştir (${done()}/${ZD.length})`,2400);return}
   $('#map').hidden=false;const owned=Object.keys(G.c);
   $('#mapSub').textContent=`${owned.length}/7 bölgede ${G.name} var · kasada ${fmt(S.money)} ₺`;
   const pts=OUT.map(([a,b])=>MX(b).toFixed(1)+','+MY(a).toFixed(1)).join(' ');
@@ -609,15 +617,15 @@ function mapPanel(){
   if(!c){p.innerHTML=`<div><b>Bölge seç</b><span>Her bölgenin kendine özgü bir özelliği var. Kırmızılar senin şubelerin.</span></div>`;return}
   const own=!!G.c[c.id],cur=c.id===G.cur,cost2=cityCost(c);
   if(cur)p.innerHTML=`<div><b>${esc(c.n)}</b><span>Şu an buradasın · ${esc(c.perk)}</span></div>`;
-  else if(own){const b=G.c[c.id],w=waiting(b);p.innerHTML=`<div><b>${esc(c.n)}</b><span>${w?`Kasada birikti: <b style="display:inline;font-size:inherit;color:#2d7a2f">${fmt(w)} ₺</b> (${awayDays(b)} gün) · `:''}Kendi kasası: ${fmt(b.money||0)} ₺</span></div><button class="btn" data-go="${c.id}">Şubeye git</button>`}
-  else p.innerHTML=complete()?`<div><b>${esc(c.n)}</b><span>${esc(c.perk)}</span></div><button class="btn" data-open="${c.id}" ${S.money<cost2?'disabled':''}>Aç · ${fmt(cost2)} ₺</button>`:`<div><b>${esc(c.n)}</b><span>${esc(c.perk)} · Yeni şube için önce bu dükkanı tamamla (${done()}/${ZD.length})</span></div>`;
+  else if(own){const b=G.c[c.id],w=waiting(b);p.innerHTML=`<div><b>${esc(c.n)}</b><span>${w?`Kasada birikti: <b style="display:inline;font-size:inherit;color:#2d7a2f">${fmt(w)} ₺</b> (${awayDays(b)} gün) · `:''}${zDone(c.id)}/${zTotal(c.id)} alan açık</span></div><button class="btn" data-go="${c.id}">Şubeye git</button>`}
+  else p.innerHTML=canExpand()?`<div><b>${esc(c.n)}</b><span>${esc(c.perk)}</span></div><button class="btn" data-open="${c.id}" ${S.money<cost2?'disabled':''}>Aç · ${fmt(cost2)} ₺</button>`:`<div><b>${esc(c.n)}</b><span>${esc(c.perk)} · Yeni bölge için önce tüm şubelerini tamamla: ${unfinished().map(id=>cityName(id)+' '+zDone(id)+'/'+zTotal(id)).join(', ')}</span></div>`;
 }
 $('#mapBtn').addEventListener('click',()=>{actx();openMap()});
 $('#mapX').addEventListener('click',()=>{$('#map').hidden=true});
 $('#mwrap').addEventListener('click',e=>{const g=e.target.closest('[data-c]');if(!g)return;mapSel=g.dataset.c;beep(700,.05);openMap()});
 $('#mpanel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go){store();leaving=true;G.cur=b.dataset.go;try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}location.reload()}
-  if(b.dataset.open){const c=CITIES.find(c=>c.id===b.dataset.open),k=cityCost(c);if(S.money<k)return;S.money-=k;ev('branch');store();leaving=true;const n=fresh();n.money=150;n.ver=2;G.c[c.id]=n;G.cur=c.id;try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}location.reload()}});
+  if(b.dataset.open){const c=CITIES.find(c=>c.id===b.dataset.open),k=cityCost(c);if(S.money<k)return;S.money-=k;ev('branch');store();leaving=true;const n=fresh();delete n.money;n.ver=2;G.c[c.id]=n;G.cur=c.id;try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}location.reload()}});
 
 /* ---------- elemanlar ve kurye ---------- */
 function syncStaff(){
@@ -737,7 +745,7 @@ function playerUpdate(dt){
 function unlock(z){S.un.push(z.id);float(z.x,z.y,z.l+' açıldı!','#ffe17a');banner(z.l+' açıldı!');beep(660,.12);setTimeout(()=>beep(990,.18),90);buzz(30);
   if(z.id==='drive')carT=1;
   const st=STN.find(s=>s.need===z.id);if(st&&S.inv[st.type]<20){S.inv[st.type]+=20;toast('Hediye: 20 '+PR[st.type].pack.u+'lık '+PR[st.type].n.toLowerCase()+' malzemesi')}
-  buildSolids();store();checkMission();if(complete())setTimeout(()=>banner('Dükkan tamamlandı! Haritadan yeni şube aç',3200),1900)}
+  buildSolids();store();checkMission();if(complete())setTimeout(()=>banner(canExpand()?'Tüm şubeler tamam! Haritadan yeni bölge aç':'Bu şube tamamlandı!',3200),1900)}
 function visibleZones(){const out=[];for(const z of ZD){if(has(z.id))continue;if(z.req&&!has(z.req))continue;if(z.day&&S.day<z.day)continue;out.push(z);if(out.length>=3)break}return out}
 
 /* ---------- çizim yardımcıları ---------- */
