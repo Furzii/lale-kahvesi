@@ -560,11 +560,15 @@ $('#adGo').addEventListener('click',()=>{$('#ad').hidden=true;if(adCb)adCb();adC
 const DAYLEN=180;
 const clockStr=()=>{const h=9+13*Math.min(1,S.dayT/DAYLEN),hh=Math.floor(h),mm=Math.floor((h-hh)*6)*10;return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')};
 let sumMin=false;
+const branchDaily=b=>{const r=branchRate(b);return (b.staff||{}).kasiyer?r:Math.round(r*.3)};
+const others=()=>Object.keys(G.c).filter(id=>id!==G.cur);
+function payBranches(){if(S.ds.brPaid)return;const list=others().map(id=>({id,v:branchDaily(G.c[id])}));const tot=list.reduce((a,x)=>a+x.v,0);S.ds.brPaid=1;S.ds.br=tot;S.ds.brList=list;if(tot){S.money+=tot;float(player.x,player.y,'Şubelerden +'+fmt(tot)+' ₺','#ffe17a')}store()}
 const branchRate=b=>{const st=b.staff||{};return Math.round(60+(b.un||[]).length*25+((st.kasiyer||0)+(st.barista||0)+(st.garson||0)+(st.pencere||0))*40)};
 const awayDays=b=>Math.min(7,Math.max(0,(G.days||0)-(b.seenDay==null?(G.days||0):b.seenDay)));
 const waiting=b=>awayDays(b)*branchRate(b);
 function branchIncome(){return Object.keys(G.c).filter(id=>id!==G.cur).reduce((a,id)=>a+waiting(G.c[id]),0)}
 function renderSummary(){
+  payBranches();
   const d=S.ds,net=d.inc+d.tip-d.exp,dr=S.rating-d.r0;
   const lows=products().filter(t=>S.inv[t]<PR[t].pack.n*.3).map(t=>`<div class="row warn"><div><b>${PR[t].n} azalıyor</b><span>Depoda ${S.inv[t]} ${PR[t].pack.u} kaldı · bilgisayardan sipariş ver</span></div></div>`).join('');
   $('#sumCard').innerHTML=`<button class="handle" id="hdl"><i></i>${sumMin?'▲ Gün özetini aç':'▼ Aşağı indir, dükkanı dolaş'}</button>
@@ -573,10 +577,10 @@ function renderSummary(){
     <div class="row"><div><b>Satışlar</b><span>${d.cust} müşteri${has('drive')?`, ${d.car} araba`:''}</span></div><b>${fmt(d.inc)} ₺</b></div>
     <div class="row"><div><b>Bahşişler</b></div><b>${fmt(d.tip)} ₺</b></div>
     <div class="row"><div><b>Malzeme gideri</b></div><b>${d.exp?'-':''}${fmt(d.exp)} ₺</b></div>
-    <div class="row" style="background:#e8b04a55"><div><b>Günün kârı</b></div><b>${net<0?'-':''}${fmt(Math.abs(net))} ₺</b></div>
+    <div class="row" style="background:#e8b04a55"><div><b>Bu şubenin kârı</b></div><b>${net<0?'-':''}${fmt(Math.abs(net))} ₺</b></div>
+    ${(d.brList||[]).map(x=>`<div class="row ok"><div><b>${esc(cityName(x.id))} şubesi</b><span>${(G.c[x.id].staff||{}).kasiyer?'Elemanların çalıştı, kasaya eklendi':'Kasiyer yok, az sattı · İK\'dan kasiyer al'}</span></div><b>+${fmt(x.v)} ₺</b></div>`).join('')}
     <div class="row ${dr<0?'warn':'ok'}"><div><b>Puan ★ ${S.rating.toFixed(1)}</b><span>${d.lost?`${d.lost} müşteri kızıp gitti`:'Kızıp giden müşteri yok'}</span></div><b>${dr>=0?'+':''}${dr.toFixed(1)}</b></div>
     ${lows||'<div class="row ok"><div><b>Stoklar iyi durumda</b></div></div>'}
-    ${Object.keys(G.c).length>1?`<div class="row ok"><div><b>Diğer şubelerin kasası</b><span>Sen yokken hasılat birikiyor, haritadan gidip topla</span></div><b>~${fmt(branchIncome()+Object.keys(G.c).filter(id=>id!==G.cur).reduce((a,id)=>a+branchRate(G.c[id]),0))} ₺</b></div>`:''}
     ${S.ds.dbl?'<div class="row ok"><div><b>Kazanç 2 katına çıktı</b></div><b>+'+fmt(S.ds.dbl)+' ₺</b></div>':(d.inc>0?`<div class="row" style="background:#ece4ff"><div><b>Günün satışını 2 katına çıkar</b><span>Kısa bir reklam izle, +${fmt(d.inc)} ₺</span></div><button class="adbtn" data-ad2="1">▶ İzle</button></div>`:'')}
     <p class="sub" style="margin-top:10px">Bu paneli aşağı indirip dükkanı dolaşabilir, Müdür odasından sipariş verebilirsin.</p>
     <button class="close" data-nd="1" style="background:#b8361a">${S.day+1}. güne başla · 09:00</button></div>`;
@@ -592,7 +596,7 @@ function closeShop(){
   queue.length=0;for(const c of cars)c.st='out';
 }
 function newDay(){
-  const bi=0;G.days=(G.days||0)+1;S.seenDay=G.days;S.day++;S.dayT=0;closed=false;summaryShown=false;sumMin=false;$('#sum').hidden=true;
+  payBranches();const bi=0;G.days=(G.days||0)+1;for(const id in G.c)G.c[id].seenDay=G.days;S.seenDay=G.days;S.day++;S.dayT=0;closed=false;summaryShown=false;sumMin=false;$('#sum').hidden=true;
   S.ds={inc:0,tip:0,cust:0,car:0,exp:0,lost:0,br:bi,r0:S.rating};
   banner('Günaydın! '+S.day+'. gün · 09:00',2200);if(S.day===3&&!has('drive'))setTimeout(()=>banner('Arabaya Servis açılabilir!',2600),2400);spawnT=1;store()}
 
@@ -617,7 +621,7 @@ function mapPanel(){
   if(!c){p.innerHTML=`<div><b>Bölge seç</b><span>Her bölgenin kendine özgü bir özelliği var. Kırmızılar senin şubelerin.</span></div>`;return}
   const own=!!G.c[c.id],cur=c.id===G.cur,cost2=cityCost(c);
   if(cur)p.innerHTML=`<div><b>${esc(c.n)}</b><span>Şu an buradasın · ${esc(c.perk)}</span></div>`;
-  else if(own){const b=G.c[c.id],w=waiting(b);p.innerHTML=`<div><b>${esc(c.n)}</b><span>${w?`Kasada birikti: <b style="display:inline;font-size:inherit;color:#2d7a2f">${fmt(w)} ₺</b> (${awayDays(b)} gün) · `:''}${zDone(c.id)}/${zTotal(c.id)} alan açık</span></div><button class="btn" data-go="${c.id}">Şubeye git</button>`}
+  else if(own){const b=G.c[c.id],dv=branchDaily(b);p.innerHTML=`<div><b>${esc(c.n)}</b><span>Her gün sonu kasana <b style="display:inline;font-size:inherit;color:#2d7a2f">+${fmt(dv)} ₺</b> ekliyor${(b.staff||{}).kasiyer?'':' · kasiyer alırsan 3 katı'} · ${zDone(c.id)}/${zTotal(c.id)} alan</span></div><button class="btn" data-go="${c.id}">Şubeye git</button>`}
   else p.innerHTML=canExpand()?`<div><b>${esc(c.n)}</b><span>${esc(c.perk)}</span></div><button class="btn" data-open="${c.id}" ${S.money<cost2?'disabled':''}>Aç · ${fmt(cost2)} ₺</button>`:`<div><b>${esc(c.n)}</b><span>${esc(c.perk)} · Yeni bölge için önce tüm şubelerini tamamla: ${unfinished().map(id=>cityName(id)+' '+zDone(id)+'/'+zTotal(id)).join(', ')}</span></div>`;
 }
 $('#mapBtn').addEventListener('click',()=>{actx();openMap()});
