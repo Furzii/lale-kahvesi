@@ -20,7 +20,7 @@ Semaverden çayı al, tezgâha bırak, müşterilere servis yap. Masaları topla
 • Malzemeyi bitirme! Müdürün bilgisayarından sipariş ver, yoksa müşteriler kızıp gider
 • 3. günden sonra arabaya servis
 • Kilim, çini pano, bakır avizelerle dükkanını süsle
-• Türkiye haritası: 7 bölge, her birinin kendi tadı. İzmir'de sokak tezgâhlı boyozcu, Trabzon'da çay, Gaziantep'te fıstıklı baklava
+• Türkiye haritası: 7 bölge, her birinin kendi tadı. İzmir'de sokak tezgâhlı boyozcu, Trabzon'da masalarda okey ve iskambil oynanan kıraathane, Gaziantep'te fıstıklı baklava
 • Sen başka şubedeyken diğer şubelerin de çalışır, kazanç ortak kasaya akar
 
 İnternetsiz oynanır. Reklamlar isteğe bağlıdır: ödül istediğinde izlersin.
