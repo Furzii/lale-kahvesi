@@ -266,11 +266,11 @@ const ICON={
 const IZ=CITY.id==='izmir',TR=CITY.id==='trabzon';
 /* her bölgenin dükkan planı: LY */
 const LY=TR?{
- BX:18,BY:20,rx:9,front:14,yard:'garden',ts:true,start:[9.9,6.5],bIdle:[6.2,2.8],gIdle:[9.9,13],courier:[7.5,2.6],
+ BX:27,BY:20,rx:9,front:14,yard:'garden',ts:true,wing:{x:18,split:7,doors:{bilardo:3.4,tavla:10.6}},start:[9.9,6.5],bIdle:[6.2,2.8],gIdle:[9.9,13],courier:[7.5,2.6],
  shelves:[[.1,2,'#8a5128',1.6],[9.4,11.3,'#9aa6ae',1.4],[15.5,17.6,'#c8955a',1.2]],ikChairs:14.6,roomPlant:[8.2,-3.75],
  windows:[11.2],tv:[6.9,8.9],sign:[0,3.6,3.2],kilim:[3,3,14.4,10.4],cini:[5.6,6.4],
  plants:[[.55,13.4],[17.45,13.4],[17.45,3.2],[2.9,.55]],trees:[[.9,15.1],[17.1,15.1],[.9,19.3],[17.1,19.3],[9.9,19.4]],
- facade:[[0,8.9],[11.1,18]],prods:['cay','oralet','kahve','tost'],main:'cay'
+ facade:[[0,8.9],[11.1,27]],prods:['cay','oralet','kahve','tost'],main:'cay'
 }:IZ?{
  BX:16,BY:15,rx:8,front:7.6,start:[7,5],bIdle:[3.4,5.6],gIdle:[11,9],courier:[6,1.6],
  shelves:[[.1,2,'#8a5128',1.6],[8.4,10.3,'#9aa6ae',1.4],[13.6,15.6,'#c8955a',1.2]],ikChairs:12.6,roomPlant:[7.3,-3.75],
@@ -315,10 +315,14 @@ const stMax=s=>6+2*S.lv[s.id];
 function stOn(s){return !s.need||has(s.need)}
 const price=t=>Math.round((PR[t].p+((CITY.bonus||{})[t]||0)+Math.max(0,...STN.filter(s=>s.type===t&&stOn(s)).map(s=>S.lv[s.id])))*(CITY.payMul||1));
 const TB=[];
-if(TR)[[8.2,4.8],[11.8,4.8],[4.6,4.8],[15.2,4.8],[8.2,8.3],[11.8,8.3],[4.6,8.3],[15.2,8.3],[8.2,11.8],[11.8,11.8],[4.6,11.8],[15.2,11.8],[6.4,16.4],[13.6,16.4],[3.2,16.4],[16.6,16.4],[6.4,18.9],[13.6,18.9],[3.2,18.9],[16.6,18.9]].forEach(([x,y])=>TB.push({x,y,i:TB.length,occ:null,dirty:0}));
+if(TR)[[8.2,4.8],[11.8,4.8],[4.6,4.8],[15.2,4.8],[8.2,8.3],[11.8,8.3],[4.6,8.3],[15.2,8.3],[8.2,11.8],[11.8,11.8],[4.6,11.8],[15.2,11.8],[6.4,16.4],[13.6,16.4],[3.2,16.4],[16.6,16.4],[6.4,18.9],[13.6,18.9],[3.2,18.9],[16.6,18.9]].forEach(([x,y])=>TB.push({x,y,i:TB.length,occ:null,dirty:0,kind:'masa'}));
+if(TR){[[21,2.3],[24.6,2.3],[21,5.2],[24.6,5.2]].forEach(([x,y],k)=>TB.push({x,y,i:TB.length,occ:null,dirty:0,kind:'bil',zid:k?'bil'+(k+1):'bilardo'}));
+  [[20,8.7],[22.6,8.7],[25.2,8.7],[20,11.9],[22.6,11.9],[25.2,11.9]].forEach(([x,y],k)=>TB.push({x,y,i:TB.length,occ:null,dirty:0,kind:'tav',zid:k?'tav'+(k+1):'tavla'}))}
 else if(IZ)[[11,9.7],[13.5,9.7],[11,12.1],[13.5,12.1],[2.6,10.2],[5,10.2],[2.6,12.6],[5,12.6]].forEach(([x,y])=>TB.push({x,y,i:TB.length,occ:null,dirty:0}));
 else [3,6.5,10].forEach(y=>[12.5,15,17.5,20].forEach(x=>TB.push({x,y,i:TB.length,occ:null,dirty:0})));
-const tableOn=t=>t.i===0||has('masa'+(t.i+1));
+const tableOn=t=>t.zid?has(t.zid):(t.i===0||has('masa'+(t.i+1)));
+const seatsOf=t=>t.kind==='bil'?[[-.5,.98],[.5,-.98]]:t.kind==='tav'?[[0,.66],[0,-.66]]:SEATS;
+const tHalf=t=>t.kind==='bil'?[1.2,.65]:t.kind==='tav'?[.4,.4]:[.5,.5];
 const ROOMS=TR?{mudur:{door:4.5,x0:0,x1:9,mat:[4.5,-1.4],desk:[3.6,-3.1,1.8,.8],npc:[4.5,-3.55],sign:'Müdür'},ik:{door:13.5,x0:9,x1:18,mat:[13.5,-1.4],desk:[12.6,-3.1,1.8,.8],npc:[13.5,-3.55],sign:'İnsan Kaynakları'}}:IZ?{mudur:{door:4,x0:0,x1:8,mat:[4,-1.4],desk:[3.1,-3.1,1.8,.8],npc:[4,-3.55],sign:'Müdür'},ik:{door:12,x0:8,x1:16,mat:[12,-1.4],desk:[11.1,-3.1,1.8,.8],npc:[12,-3.55],sign:'İnsan Kaynakları'}}
  :{mudur:{door:4.5,x0:0,x1:9,mat:[4.5,-1.4],desk:[3.6,-3.1,1.8,.8],npc:[4.5,-3.55],sign:'Müdür'},ik:{door:15.5,x0:9,x1:22,mat:[15.5,-1.4],desk:[14.6,-3.1,1.8,.8],npc:[15.5,-3.55],sign:'İnsan Kaynakları'}};
 const PC=IZ?{x:5.6,y:-3.25,w:1.7,d:.75,mat:[6.45,-1.75]}:{x:6.2,y:-3.25,w:1.7,d:.75,mat:[7.05,-1.75]};
@@ -340,7 +344,11 @@ const ZD=(TR?[
  {id:'ocak2',p:520,x:1.2,y:4.6,l:'2. Çay Ocağı',req:'tost'},
  ...[8,9,10,11,12].map((n,k)=>({id:'masa'+n,p:500+k*100,x:zx(n-1),y:zy(n-1),l:'Masa',req:'masa'+(n-1)})),
  {id:'bahce',p:900,x:10,y:15.4,l:'Çay Bahçesi',req:'masa12'},
- ...[13,14,15,16,17,18,19,20].map((n,k)=>({id:'masa'+n,p:600+k*90,x:zx(n-1),y:zy(n-1),l:'Bahçe masası',req:n===13?'bahce':'masa'+(n-1)}))
+ ...[13,14,15,16,17,18,19,20].map((n,k)=>({id:'masa'+n,p:600+k*90,x:zx(n-1),y:zy(n-1),l:'Bahçe masası',req:n===13?'bahce':'masa'+(n-1)})),
+ {id:'bilardo',p:1200,x:17.05,y:3.4,l:'Bilardo Salonu',req:'masa12'},
+ ...[2,3,4].map((n,k)=>({id:'bil'+n,p:800+k*150,x:zx(19+n),y:zy(19+n),l:'Bilardo masası',req:n===2?'bilardo':'bil'+(n-1)})),
+ {id:'tavla',p:1000,x:17.05,y:10.6,l:'Tavla Salonu',req:'masa12'},
+ ...[2,3,4,5,6].map((n,k)=>({id:'tav'+n,p:500+k*90,x:zx(23+n),y:zy(23+n),l:'Tavla masası',req:n===2?'tavla':'tav'+(n-1)}))
 ]:IZ?[
  {id:'masa2',p:25,x:zx(1),y:zy(1),l:'Tabure masa'},
  {id:'mudur',p:80,x:4,y:1.1,l:'Müdür Odası',req:'masa2'},
@@ -375,7 +383,7 @@ const ZD=(TR?[
  ...[9,10,11,12].map((n,k)=>({id:'masa'+n,p:640+k*110,x:zx(n-1),y:zy(n-1),l:'Masa',req:'masa'+(n-1)}))
 ]).map(z=>({...z,paid:0}));
 const done=()=>ZD.filter(z=>has(z.id)).length,complete=()=>done()>=ZD.length;
-const zTotal=id=>id===CITY.id?ZD.length:({izmir:13,trabzon:27})[id]||20;
+const zTotal=id=>id===CITY.id?ZD.length:({izmir:13,trabzon:37})[id]||20;
 const zDone=id=>id===G.cur?done():(G.c[id].un||[]).length;
 const unfinished=()=>Object.keys(G.c).filter(id=>zDone(id)<zTotal(id));
 const canExpand=()=>unfinished().length===0;
@@ -411,7 +419,8 @@ function buildSolids(){
   if(LY.facade)for(const [a2,b2] of LY.facade)R.push([a2,LY.front-.1,b2,LY.front+.1]);
   for(const s of STN)if(stOn(s))R.push([s.x-.5,s.y-.5,s.x+.5,s.y+.5]);
   R.push([COUNTER.x,COUNTER.y,COUNTER.x+COUNTER.w,COUNTER.y+COUNTER.d]);
-  for(const t of TB)if(tableOn(t))R.push([t.x-.5,t.y-.5,t.x+.5,t.y+.5]);
+  for(const t of TB)if(tableOn(t)){const [hx,hy]=tHalf(t);R.push([t.x-hx,t.y-hy,t.x+hx,t.y+hy])}
+  if(LY.wing){const w=LY.wing;let a=0;for(const id of ['bilardo','tavla']){const d=w.doors[id];R.push([w.x-.14,a,w.x+.14,d-.6]);if(!has(id))R.push([w.x-.14,d-.6,w.x+.14,d+.6]);a=d+.6}R.push([w.x-.14,a,w.x+.14,LY.front]);R.push([w.x,w.split-.14,BX,w.split+.14])}
   R.push([DW.x,DW.y,DW.x+DW.w,DW.y+DW.d]);
   if(has('drive'))R.push([WT.x,WT.y,WT.x+WT.w,WT.y+WT.d]);
   if(BAR)R.push([BAR.x,BAR.y,BAR.x+BAR.w,BAR.y+BAR.d]);
@@ -422,7 +431,7 @@ function buildSolids(){
 }
 function hitSolid(x,y,r){for(const s of solids)if(x>s[0]-r&&x<s[2]+r&&y>s[1]-r&&y<s[3]+r)return true;return false}
 const inBounds=(x,y)=>(x>.28&&x<BX-.28&&y>-3.72&&y<BY+.5)||(y>=BY&&y<BY+3&&x>0&&x<BX);
-const GX0=-.5,GY0=-4.5,GR=.5,GW=47,GH=46;
+const GX0=-.5,GY0=-4.5,GR=.5,GW=60,GH=56;
 let grid=new Uint8Array(GW*GH);
 function buildGrid(){for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=GX0+(i+.5)*GR,y=GY0+(j+.5)*GR;grid[j*GW+i]=(!inBounds(x,y)||hitSolid(x,y,.2))?1:0}}
 const cellOf=(x,y)=>[Math.max(0,Math.min(GW-1,Math.floor((x-GX0)/GR))),Math.max(0,Math.min(GH-1,Math.floor((y-GY0)/GR)))];
@@ -491,6 +500,8 @@ const MS_TR=[
  {t:'30 masaya hizmet et',k:'serve',n:30},
  {t:'Tost makinesini aç',k:'id',id:'tost'},
  {t:'Bütün iç masaları aç',k:'id',id:'masa12'},
+ {t:'Bilardo Salonu\'nu aç',k:'id',id:'bilardo'},
+ {t:'Tavla Salonu\'nu aç',k:'id',id:'tavla'},
  {t:'Çay Bahçesi\'ni aç',k:'id',id:'bahce'},
  {t:'Bahçedeki bütün masaları aç',k:'id',id:'masa20'},
  {t:'Haritadan yeni bir bölgede şube aç',k:'branch',n:1}
@@ -758,7 +769,7 @@ function staffUpdate(o,dt){
   }
   if(o.role==='garson'){
     if(o.st==='find'){const t=TB.find(t=>tableOn(t)&&t.dirty>0&&!t.occ&&!staff.some(s=>s!==o&&s.role==='garson'&&s.tgt===t));if(t){o.st='go';o.tgt=t}else if(o.stack.length)o.st='sink';else go(o,LY.gIdle[0],LY.gIdle[1],sp,dt)}
-    else if(o.st==='go'){const t=o.tgt;if(go(o,t.x-.85,t.y,sp,dt)&&o.tk<=0){if(t.dirty>0&&o.stack.length<capS()){t.dirty--;o.stack.push('kirli');o.tk=.15}else{o.st='sink';o.tgt=null}}}
+    else if(o.st==='go'){const t=o.tgt;if(go(o,t.x-tHalf(t)[0]-.4,t.y,sp,dt)&&o.tk<=0){if(t.dirty>0&&o.stack.length<capS()){t.dirty--;o.stack.push('kirli');o.tk=.15}else{o.st='sink';o.tgt=null}}}
     else if(o.st==='sink'){if(go(o,DW.x+DW.w+.45,DW.y+.45,sp,dt)&&o.tk<=0){if(o.stack.length){if(dwDrop(o))o.tk=.1}else o.st='find'}}
   }
 }
@@ -771,19 +782,19 @@ const qpos=i=>IZ?[COUNTER.cx,8.55+i*.8]:[COUNTER.cx,4.9+i*.8];
 function spawnCustomer(){const pr=products(),n=1+(Math.random()<Math.min(.6,.15+S.day*.08)?1:0)+(Math.random()<Math.min(.3,S.day*.04)?1:0);
   const c={x:EXIT.x+(Math.random()-.5),y:EXIT.y,st:'q',order:{type:pickOrder(pr),n,left:n},body:pick(CL),skin:pick(SKIN),hair:pick(HAIRC),leg:pick(LEGC),walk:0,face:1,dine:Math.random()<.6,tm:0,wait:0,mad:0,path:[],pk:null};customers.push(c);queue.push(c)}
 const SEATS=[[0,.85],[.85,0],[0,-.85],[-.85,0]];
-function spawnGroup(){const fr=TB.filter(t=>tableOn(t)&&!t.occ&&t.dirty===0);if(!fr.length)return;const t=fr[Math.random()*fr.length|0];const n=2+(Math.random()*3|0);
-  const g={t,members:[],orders:[],phase:'arrive',tm:0,round:0,pay:0,del:0,wait:0,game:has('okey')&&n>=3?'okey':'kart'};t.occ=g;
+function spawnGroup(){const fr=TB.filter(t=>tableOn(t)&&!t.occ&&t.dirty===0);if(!fr.length)return;const t=fr[Math.random()*fr.length|0];const n=t.kind==='masa'||!t.kind?2+(Math.random()*3|0):2;
+  const g={t,members:[],orders:[],phase:'arrive',tm:0,round:0,pay:0,del:0,wait:0,game:t.kind==='bil'?'bilardo':t.kind==='tav'?'tavla':has('okey')&&n>=3?'okey':'kart'};t.occ=g;
   for(let k=0;k<n;k++){const c={x:EXIT.x+(Math.random()-.5),y:EXIT.y+k*.4,st:'toSeat',tb:t,seat:k,grp:g,order:{type:'cay',n:1,left:1},body:pick(CL),skin:pick(SKIN),hair:pick(HAIRC),leg:pick(LEGC),walk:0,face:1,tm:0,wait:0,mad:0,path:[],pk:null};customers.push(c);g.members.push(c)}}
 function groupLeave(t,mad,why){const g=t.occ;if(!g)return;
   if(mad){S.rating=Math.max(1,S.rating-.1);S.ds.lost+=g.members.length;float(t.x,t.y,PR[why].n+' yok!','#ff8a7a');beep(220,.3,'sawtooth',.08,120);buzz(40);g.members.forEach(c=>c.mad=3)}
-  else{const pay=Math.round(g.pay*kaz()*(g.game==='okey'?1.3:1)),tip=Math.round(g.members.length*2*kaz()*S.rating/4*(1+.1*decN()));piles['t'+t.i].v+=pay+tip;S.ds.inc+=pay;S.ds.tip+=tip;S.ds.cust+=g.members.length;S.rating=Math.min(5,S.rating+.02*(1+.25*decN()));ev('serve')}
+  else{const pay=Math.round((g.pay+({bilardo:18,tavla:6}[g.game]||0)*(g.round+1))*kaz()*(g.game==='okey'?1.3:1)),tip=Math.round(g.members.length*2*kaz()*S.rating/4*(1+.1*decN()));piles['t'+t.i].v+=pay+tip;S.ds.inc+=pay;S.ds.tip+=tip;S.ds.cust+=g.members.length;S.rating=Math.min(5,S.rating+.02*(1+.25*decN()));ev('serve')}
   t.dirty=Math.min(8,t.dirty+g.del);g.members.forEach(c=>{c.st='out';c.tb=null});t.occ=null}
 function deliverTo(t,stack){const g=t.occ;if(!g||g.phase!=='order')return false;
   for(let i=stack.length-1;i>=0;i--){const j=g.orders.indexOf(stack[i]);if(j>=0){const it=stack[i];g.orders.splice(j,1);stack.splice(i,1);g.pay+=price(it);g.del++;ev('deliver');beep(820,.06);return true}}return false}
 function tsUpdate(dt){if(!LY.ts)return;
   for(const t of TB){const g=t.occ;if(!g)continue;
     if(g.phase==='arrive'){if(g.members.every(c=>c.st==='seat')){g.phase='order';g.orders=g.members.map(()=>pickOrder(products()));g.wait=0}}
-    else if(g.phase==='order'){if(!g.orders.length){g.phase='play';g.tm=(10+Math.random()*8)*(g.game==='okey'?1.3:1)}else{g.wait+=dt;const miss=g.orders.find(o=>outOf(o));if(g.wait>2&&miss)groupLeave(t,true,miss)}}
+    else if(g.phase==='order'){if(!g.orders.length){g.phase='play';g.tm=(10+Math.random()*8)*({okey:1.3,bilardo:1.6,tavla:1.2}[g.game]||1)}else{g.wait+=dt;const miss=g.orders.find(o=>outOf(o));if(g.wait>2&&miss)groupLeave(t,true,miss)}}
     else if(g.phase==='play'){g.tm-=dt;if(g.tm<=0){if(g.round<2&&Math.random()<.45){g.round++;g.phase='order';g.orders=g.members.filter(()=>Math.random()<.7).map(()=>pickOrder(products()));if(!g.orders.length)g.orders=[pickOrder(products())];g.wait=0}else groupLeave(t,false)}}}}
 function needCounts(){const n={};for(const t of TB)if(t.occ&&t.occ.phase==='order')for(const o of t.occ.orders)n[o]=(n[o]||0)+1;for(const b of staff)for(const it of b.stack)if(n[it])n[it]--;return n}
 function angry(c,why){const i=queue.indexOf(c);if(i>=0)queue.splice(i,1);c.st='out';c.mad=3;c.why=why;const d=.1;S.rating=Math.max(1,S.rating-d);S.ds.lost++;
@@ -792,7 +803,7 @@ function custUpdate(c,dt){
   const sp=2.3;if(c.mad>0)c.mad-=dt;
   if(c.st==='q'){const i=queue.indexOf(c),[tx,ty]=qpos(i);c.at=go(c,tx,ty,sp,dt);
     if(c.at&&i===0){c.wait+=dt;if(outOf(c.order.type)&&c.wait>2)angry(c,'yok')}}
-  else if(c.st==='toSeat'){const [ox,oy]=SEATS[c.seat];if(go(c,c.tb.x+ox,c.tb.y+oy,sp,dt)){c.st='seat';setDir(c,-ox,-oy);c.mvT=0}}
+  else if(c.st==='toSeat'){const [ox,oy]=seatsOf(c.tb)[c.seat];if(go(c,c.tb.x+ox,c.tb.y+oy,sp,dt)){c.st='seat';setDir(c,-ox,-oy);c.mvT=0}}
   else if(c.st==='seat'){}
   else if(c.st==='toT'){if(go(c,c.tb.x,c.tb.y+.8,sp,dt)){c.st='sit';c.tm=4+Math.random()*3;c.back=true}}
   else if(c.st==='sit'){c.tm-=dt;if(c.tm<=0){const t=c.tb;t.dirty=Math.min(6,t.dirty+c.order.n);const tip=Math.round(2*kaz()*c.order.n*S.rating/4*(1+.1*decN()));piles['t'+t.i].v+=tip;S.ds.tip+=tip;t.occ=null;c.tb=null;c.st='out'}}
@@ -932,6 +943,7 @@ function person(o,body,skin,hair,opt={}){
   if(opt.fes){ctx.fillStyle='#b8261a';ctx.beginPath();ctx.moveTo(sx-6,sy-37);ctx.lineTo(sx-4.5,sy-46);ctx.lineTo(sx+4.5,sy-46);ctx.lineTo(sx+6,sy-37);ctx.fill();line(sx+3*f,sy-46,sx+4*f,sy-40,'#111',1.5)}
   if(carry)stackAt(opt.stack,sx+f*8,sy-14);
   if(opt.box)item('koli',sx,sy-40);
+  if(opt.cue){line(sx-10*f,sy-30,sx+14*f,sy-8,'#c8955a',2.2);line(sx+11*f,sy-11,sx+14*f,sy-8,'#2a1608',2.2)}
   if(opt.ring){ctx.beginPath();ctx.ellipse(sx,gy,15,7.5,0,0,Math.PI*2);ctx.setLineDash([4,3]);ctx.strokeStyle='#4caf50';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([])}
   if(opt.max&&carry>=opt.max)text('MAX',sx,sy-56,12,'#ffd34d');
 }
@@ -946,7 +958,7 @@ function drawFloor(){
   poly([P(BX+.25,-12),P(BX+2.7,-12),P(BX+2.7,26),P(BX+.25,26)],'#5a5f66');
   for(let y=-12;y<26;y+=2)rect(BX+1.43,y,.12,1,'#f2f2f2');
   rect(0,BY,BX+.25,2.8,'#c9b8a0');
-  for(let x=0;x<BX;x++)for(let y=0;y<BY;y++){if(LY.yard==='garden'&&y>=LY.front){const path=x>=9&&x<11;rect(x,y,1,1,path?((x+y)%2?'#c8b8a0':'#b8a890'):((x*3+y)%3===0?'#6aa84f':(x+y)%2?'#7ab85a':'#72b052'))}else if(LY.front!=null&&y>=Math.floor(LY.front)){const c=((x*7+y*3)%3);rect(x,y,1,1,c===0?'#b8b0a4':c===1?'#a8a094':'#c4bcb0');poly([P(x+.5,y),P(x+1,y+.5),P(x+.5,y+1),P(x,y+.5)],null,'#00000018',1)}else rect(x,y,1,1,(x+y)%2?TH.fa:TH.fb)}
+  for(let x=0;x<BX;x++)for(let y=0;y<BY;y++){if(LY.wing&&x>=LY.wing.x&&y<LY.front){rect(x,y,1,1,y<LY.wing.split?((x+y)%2?'#3a5a7a':'#345270'):((x+y)%2?'#c89a6a':'#b88a5a'))}else if(LY.yard==='garden'&&y>=LY.front){const path=x>=9&&x<11;rect(x,y,1,1,path?((x+y)%2?'#c8b8a0':'#b8a890'):((x*3+y)%3===0?'#6aa84f':(x+y)%2?'#7ab85a':'#72b052'))}else if(LY.front!=null&&y>=Math.floor(LY.front)){const c=((x*7+y*3)%3);rect(x,y,1,1,c===0?'#b8b0a4':c===1?'#a8a094':'#c4bcb0');poly([P(x+.5,y),P(x+1,y+.5),P(x+.5,y+1),P(x,y+.5)],null,'#00000018',1)}else rect(x,y,1,1,(x+y)%2?TH.fa:TH.fb)}
   if(LY.front!=null)rect(0,LY.front-.6,BX,.6,TH.fa);
   for(let x=0;x<BX;x++)for(let y=-4;y<0;y++)rect(x,y,1,1,x<LY.rx?((x+y)%2?TH.room:shade(TH.room,.92)):((x+y)%2?'#d6e3e6':'#c9d8dc'));
   if(!IZ)rect(10,BY-.6,2,1,'#b8361a');
@@ -961,6 +973,7 @@ function drawFloor(){
   if(hasD('cini')){const [c0,c1]=LY.cini,a=P(0,c0,1.75),b=P(0,c1,1.75),c=P(0,c1,.75),d=P(0,c0,.75);poly([a,b,c,d],'#fff');for(let y=c0+.1;y<c1-.1;y+=.5)for(let z=.85;z<1.7;z+=.4){dia(P(0,y+.25,z+.2),7,'#2a5fa8');dia(P(0,y+.25,z+.2),3,'#c94f3a')}poly([a,b,c,d],null,'#e8b04a',3)}
   for(const m of MATS){if(m.need&&!has(m.need))continue;rect(m.x-.6,m.y-.5,1.2,1,m.id==='pc'?'#2e6f8e':'#b8361a');poly([P(m.x-.45,m.y-.35),P(m.x+.45,m.y-.35),P(m.x+.45,m.y+.35),P(m.x-.45,m.y+.35)],null,'#e8b04a',2);const tp=P(m.x,m.y);text(m.l,tp[0],tp[1]+5,11,'#ffe9b0')}
   for(const id in ROOMS)if(!has(id)){const r=ROOMS[id];rect(r.x0,-4,r.x1-r.x0,4,'#0006')}
+  if(LY.wing){const w=LY.wing;rect(w.x,-4,BX-w.x,4,'#0008');if(!has('bilardo'))rect(w.x,0,BX-w.x,w.split,'#0007');if(!has('tavla'))rect(w.x,w.split,BX-w.x,LY.front-w.split,'#0007')}
   for(const z of visibleZones()){
     const f=z.paid/z.p;rect(z.x-.8,z.y-.8,1.6,1.6,'#ffffff55');
     if(f>0)rect(z.x-.8,z.y+.8-1.6*f,1.6,1.6*f,'#4caf5088');
@@ -1000,6 +1013,12 @@ function wallSegs(L){
   for(let x=0;x<BX;x+=.5){let d=null;for(const id in ROOMS){const dc=ROOMS[id].door;if(x>=dc-.5&&x<dc+.5)d=id}
     if(d){if(x===ROOMS[d].door-.5)L.push([ROOMS[d].door,()=>drawDoor(d,ROOMS[d].door)]);continue}
     L.push([x+.39,()=>{box(x,-.14,.5,.28,WALLH,WALL);rect(x,-.14,.5,.28,'#e8b04a',WALLH)}])}
+  if(LY.wing){const w=LY.wing;
+    for(let y=0;y<LY.front;y+=.5){let door=null;for(const id of ['bilardo','tavla'])if(y>=w.doors[id]-.6&&y<w.doors[id]+.6)door=id;
+      if(door){if(!has(door)&&Math.abs(y-(w.doors[door]-.6))<.01)L.push([w.x+w.doors[door]+.2,()=>{box(w.x-.08,w.doors[door]-.6,.16,1.2,1.3,'#8a5128')}]);continue}
+      L.push([w.x+.14+y+.25,()=>{box(w.x-.14,y,.28,.5,WALLH,WALL);rect(w.x-.14,y,.28,.5,'#e8b04a',WALLH)}])}
+    for(let x=w.x;x<BX;x+=.5)L.push([x+.25+w.split+.14,()=>{box(x,w.split-.14,.5,.28,WALLH,WALL);rect(x,w.split-.14,.5,.28,'#e8b04a',WALLH)}]);
+    for(const id of ['bilardo','tavla']){const p=P(w.x,w.doors[id],1.85);L.push([w.x+w.doors[id]+.3,()=>{ctx.font='800 12px "Baloo 2",sans-serif';const lb=id==='bilardo'?'Bilardo Salonu':'Tavla Salonu',tw2=ctx.measureText(lb).width+14;ctx.fillStyle='#fff6e6';ctx.beginPath();ctx.roundRect(p[0]-tw2/2,p[1]-14,tw2,18,6);ctx.fill();ctx.fillStyle=TH.sign;ctx.textAlign='center';ctx.fillText(lb,p[0],p[1])}])}}
   for(let y=-4;y<0;y+=.5)L.push([LY.rx+.14+y+.25,()=>{box(LY.rx-.14,y,.28,.5,WALLH,WALL);rect(LY.rx-.14,y,.28,.5,'#e8b04a',WALLH)}]);
   if(LY.facade){const f=LY.front;for(const [a2,b2] of LY.facade)for(let x=a2;x<b2-.01;x+=.5){const w=Math.min(.5,b2-x);L.push([x+w/2+f+.1,()=>{if(LY.yard){box(x,f-.08,w,.16,.55,'#8a5128');rect(x,f-.1,w,.2,'#6a3a1c',.55)}else{box(x,f-.1,w,.2,.75,'#f7f5f0');rect(x,f-.1,w,.2,WALL,.75)}}])}
     if(!LY.yard)L.push([COUNTER.cx+COUNTER.cy+2.2,()=>{const z=2.15,x0=COUNTER.x-.3,x1=COUNTER.x+COUNTER.w+.3;for(const x of [x0,x1]){const a=P(x,f+.9,0),b=P(x,f+.9,z);line(a[0],a[1],b[0],b[1],'#6a7a8a',3)}
@@ -1053,13 +1072,22 @@ function drawCounter(){
   const lp=P(COUNTER.cx,COUNTER.cy,2.1);text('Kasa',lp[0],lp[1],13,'#fff')
 }
 function drawTableTS(t){if(!tableOn(t))return;const g=t.occ;
+  if(t.kind==='bil'){box(t.x-1.2,t.y-.65,2.4,1.3,.7,'#5a2a14');box(t.x-1.32,t.y-.77,2.64,1.54,.1,'#7a4020',.7);rect(t.x-1.1,t.y-.55,2.2,1.1,'#1f7a4a',.81);
+    for(const [ox,oy] of [[-1.1,-.55],[0,-.55],[1.1,-.55],[-1.1,.55],[0,.55],[1.1,.55]]){const p=P(t.x+ox,t.y+oy,.81);ell(p[0],p[1],3,1.8,'#111')}
+    if(g&&g.phase==='play'){const cols=['#fff','#e8b04a','#2a5fa8','#e2483a','#7a2a9a','#e87a2a','#2a8a4a','#111'];for(let i=0;i<8;i++){const p=P(t.x-.7+((i*37)%14)/10,t.y-.35+((i*53)%7)/10,.84);ell(p[0],p[1],2.4,2.4,cols[i])}}
+    else{for(let i=0;i<6;i++){const r=(i<1?0:i<3?1:2),p=P(t.x+.45+r*.1,t.y-.1+(i-(r*(r+1)/2))*.1-r*.05,.84);ell(p[0],p[1],2.2,2.2,['#e8b04a','#2a5fa8','#e2483a','#7a2a9a','#e87a2a','#2a8a4a'][i])}}
+    const gl=g?g.del:0;for(let i=0;i<Math.min(gl,2)+t.dirty;i++){const p=P(t.x-1.05,t.y+.6+i*.0,.82);item(i<t.dirty&&!g?'kirli':'cay',p[0]+i*7,p[1])}return}
+  if(t.kind==='tav'){box(t.x-.08,t.y-.08,.16,.16,.55,'#4a2a14');box(t.x-.42,t.y-.42,.84,.84,.08,'#8a5128',.55);
+    if(g&&g.phase==='play'){box(t.x-.3,t.y-.36,.6,.72,.04,'#6a3a1c',.63);rect(t.x-.26,t.y-.32,.52,.64,'#e8d0a0',.68);for(let i=0;i<6;i++){for(const sd of [-1,1]){const a=P(t.x-.24+i*.088,t.y+sd*.3,.68),b=P(t.x-.2+i*.088,t.y+sd*.06,.68),c=P(t.x-.16+i*.088,t.y+sd*.3,.68);poly([a,b,c],i%2?'#7a1f2e':'#2a2a2a')}}
+      for(let i=0;i<6;i++){const p=P(t.x-.15+(i%3)*.12,t.y+(i<3?.2:-.2),.7);ell(p[0],p[1],2.2,1.4,i<3?'#fff':'#2a1608')}const d=P(t.x+.12,t.y,.72);ctx.fillStyle='#fff';ctx.fillRect(d[0]-2,d[1]-2,4,4);ctx.fillRect(d[0]+3,d[1]-1,4,4)}
+    const gl=g?g.del:0;for(let i=0;i<Math.min(gl,2)+t.dirty;i++){const p=P(t.x+.3,t.y-.3+i*.18,.63);item(i<t.dirty&&!g?'kirli':'cay',p[0],p[1])}return}
   box(t.x-.12,t.y-.12,.24,.24,.55,'#4a2a14');box(t.x-.58,t.y-.58,1.16,1.16,.1,'#6a3a1c',.5);rect(t.x-.5,t.y-.5,1,1,TH.table,.61);
   if(g&&g.phase==='play'){if(g.game==='okey'){[[0,.38,.9,.12],[0,-.38,.9,.12],[.38,0,.12,.9],[-.38,0,.12,.9]].forEach(([ox,oy,w,d])=>box(t.x+ox-w/2,t.y+oy-d/2,w,d,.06,'#d8b070',.61));
       for(let i=0;i<7;i++){const p=P(t.x-.25+i*.08,t.y+.36,.69);ctx.fillStyle=['#e2483a','#2a5fa8','#2a2a2a','#e8b04a'][i%4];ctx.fillRect(p[0]-1.5,p[1]-4,3,4)}
       for(let i=0;i<4;i++){const p=P(t.x-.12+i*.08,t.y,.62);ctx.fillStyle='#f6eedc';ctx.fillRect(p[0]-2,p[1]-3,4,3)}}
     else{for(let i=0;i<5;i++){const a=P(t.x-.25+i*.12,t.y-.1+(i%2)*.15,.62);ctx.save();ctx.translate(a[0],a[1]);ctx.rotate((i-2)*.35);ctx.fillStyle='#fff';ctx.fillRect(-3,-5,6,8);ctx.fillStyle=i%2?'#e2483a':'#2a2a2a';ctx.fillRect(-1,-3,2,2);ctx.restore()}}}
   const gl=g?g.del:0;for(let i=0;i<Math.min(gl,4)+t.dirty;i++){const p=P(t.x+.3-(i%3)*.2,t.y-.3+((i/3)|0)*.2,.62);item(i<t.dirty&&!g?'kirli':'cay',p[0],p[1])}}
-function drawStools(t,L){if(!tableOn(t))return;SEATS.forEach(([ox,oy])=>{const x=t.x+ox,y=t.y+oy;L.push([x+y-.05,()=>{box(x-.18,y-.18,.36,.36,.32,TH.chair);rect(x-.16,y-.16,.32,.32,'#8a5128',.33)}])})}
+function drawStools(t,L){if(!tableOn(t)||t.kind==='bil')return;seatsOf(t).forEach(([ox,oy])=>{const x=t.x+ox,y=t.y+oy;L.push([x+y-.05,()=>{box(x-.18,y-.18,.36,.36,.32,TH.chair);rect(x-.16,y-.16,.32,.32,'#8a5128',.33)}])})}
 function drawTable(t){if(!tableOn(t))return;box(t.x-.1,t.y-.1,.2,.2,.55,'#6a3a1c');box(t.x-.5,t.y-.5,1,1,.08,TH.table,.55);
   for(let i=0;i<t.dirty;i++){const p=P(t.x-.25+(i%3)*.25,t.y-.2+((i/3)|0)*.3,.63);item('kirli',p[0],p[1])}}
 function drawChair(t){if(!tableOn(t))return;box(t.x-.25,t.y+.55,.5,.45,.32,TH.chair);box(t.x-.25,t.y+1,.5,.08,.75,TH.chair)}
@@ -1107,7 +1135,7 @@ function draw(){
   for(const k in piles){const p=piles[k];if(p.v>0)L.push([p.x+p.y+.2,()=>drawPile(p)])}
   L.push([DW.x+DW.y+1.4,drawDW]);L.push([WT.x+WT.y+2,drawWindow]);
   cars.forEach(c=>L.push([BX+1.2+c.y,()=>drawCar(c)]));
-  customers.forEach(c=>L.push([c.x+c.y,()=>{person(c,c.body,c.skin,c.hair,{sit:c.st==='sit'||c.st==='seat',leg:c.leg,mad:c.mad>0});const p=P(c.x,c.y);
+  customers.forEach(c=>L.push([c.x+c.y,()=>{person(c,c.body,c.skin,c.hair,{sit:c.st==='sit'||(c.st==='seat'&&!(c.tb&&c.tb.kind==='bil')),cue:c.st==='seat'&&c.tb&&c.tb.kind==='bil'&&c.tb.occ&&c.tb.occ.phase==='play',leg:c.leg,mad:c.mad>0});const p=P(c.x,c.y);
     if(c.mad>0)bubble(p[0],p[1]-50,c.order.type,0,true);
     else if(c.st==='q'&&c.at&&queue[0]===c)bubble(p[0],p[1]-50,c.order.type,c.order.left);
     else if(c.st==='sit')text('♥',p[0],p[1]-40,14,'#e2483a','#fff')}]));
