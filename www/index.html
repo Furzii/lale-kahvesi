@@ -220,7 +220,9 @@ const LOADED=G.cur;let leaving=false;
 const PREF=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences;
 const store=()=>{if(leaving)return;try{G.c[LOADED]=S;const v=JSON.stringify(G);localStorage.setItem(GKEY,v);if(PREF)PREF.set({key:GKEY,value:v}).catch(()=>{})}catch(e){}};
 const has=id=>S.un.includes(id);
-document.title=G.name;
+const nm=()=>S.name||G.name||'Lale Kahvesi';
+const bName=id=>(G.c[id]&&G.c[id].name)||G.name||'Lale Kahvesi';
+document.title=nm();
 
 /* ---------- ses ---------- */
 let ac;
@@ -462,9 +464,16 @@ const MS=IZ?MS_IZ:[
 const mission=()=>MS[S.mi]||{t:`${20+5*(S.mi-MS.length)} müşteriye servis yap`,k:'serve',n:20+5*(S.mi-MS.length)};
 const reward=()=>15+S.mi*15;
 function ev(k,n=1){const m=mission();if(m.k===k){S.mp+=n;checkMission()}}
+function already(m){const sum=o=>Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
+  if(m.k==='upg')return sum(S.up)>0;
+  if(m.k==='hire')return sum(S.staff)>0;
+  if(m.k==='mup')return m.at==='dwpad'?S.lv.dw>0:m.at==='s1pad'?S.lv[STN[0].id]>0:STN.some(s=>S.lv[s.id]>0);
+  if(m.k==='order')return !!S.ordered||S.pend.length>0;
+  if(m.k==='branch')return Object.keys(G.c).length>1;
+  return false}
 function checkMission(){
   const m=mission();
-  if((m.k==='id'&&has(m.id))||(m.k!=='id'&&S.mp>=m.n)){const r=reward();S.money+=r;S.mi++;S.mp=0;banner('Görev tamam · +'+r+' ₺');beep(880,.15);setTimeout(()=>beep(1320,.2),100);store();checkMission()}
+  if((m.k==='id'&&has(m.id))||(m.k!=='id'&&(S.mp>=m.n||already(m)))){const r=reward();S.money+=r;S.mi++;S.mp=0;banner('Görev tamam · +'+r+' ₺');beep(880,.15);setTimeout(()=>beep(1320,.2),100);store();checkMission()}
   hudMission();
 }
 function hudMission(){const m=mission();$('#tasksN').textContent=S.mi>=MS.length?'✔':S.mi+1;$('#misT').innerHTML=`${esc(m.t)} <small>+${reward()} ₺</small>`;$('#misB').style.width=(m.k==='id'?0:Math.min(1,S.mp/m.n)*100)+'%'}
@@ -495,7 +504,7 @@ function openOffice(kind){
       [['spd','Eleman hızı','Tüm elemanlar daha hızlı yürür',80],['cap','Eleman kapasitesi','Elemanlar +1 ürün taşır',100]].map(([k,n,d,b])=>{const l=S.sup[k],c=cost(b,l);return `<div class="row"><div><b>${n}</b><span>${d}</span>${pips(l)}</div><button data-sup="${k}" data-c="${c}" ${l>=5||S.money<c?'disabled':''}>${l>=5?'Tam':c+' ₺'}</button></div>`}).join('');
   }else{
     const ct=CT(),seg=(k,opts,cur)=>`<span class="seg">${opts.map(([v,l])=>`<button data-ct="${k}" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</span>`;
-    h=`<h2>Ayarlar</h2><p class="sub">${esc(G.name)} · ${esc(CITY.n)} şubesi</p>
+    h=`<h2>Ayarlar</h2><p class="sub">${esc(nm())} · ${esc(CITY.n)} şubesi</p>
       <h3>KONTROLLER</h3>
       <div class="row"><div><b>Hareket butonu</b><span>${ct.fixed?'Ekranda sabit durur, ona dokunup sürükle':'Ekranın neresine basarsan orada çıkar'}</span></div>${seg('fixed',[['false','Serbest'],['true','Sabit']],ct.fixed)}</div>
       ${ct.fixed?`<div class="row"><div><b>Butonun yeri</b></div>${seg('side',[['left','Sol'],['center','Orta'],['right','Sağ']],ct.side)}</div>`:''}
@@ -503,7 +512,7 @@ function openOffice(kind){
       <div class="row"><div><b>Titreşim</b><span>Para toplarken ve servis yaparken</span></div><button id="vib">${G.noVib?'Kapalı':'Açık'}</button></div>
       <div class="row"><div><b>Ses</b><span>Efekt sesleri</span></div><button id="mute">${G.mute?'Kapalı':'Açık'}</button></div>
       <h3>KAFE</h3>
-      <div class="row" style="display:block"><b>Kafenin adı</b><div class="name"><input id="nm" maxlength="20" value="${esc(G.name)}" aria-label="Kafenin adı"><button class="btn" id="nmSave">Kaydet</button></div></div>
+      <div class="row" style="display:block"><b>${esc(CITY.n)} şubesinin adı</b><span style="font-size:13px;opacity:.75;display:block">Her şubeye ayrı isim verebilirsin</span><div class="name"><input id="nm" maxlength="20" value="${esc(nm())}" aria-label="Şubenin adı"><button class="btn" id="nmSave">Kaydet</button></div></div>
       <div class="row"><div><b>Gizlilik ve destek</b><span>Sorular ve gizlilik politikası</span></div><span style="display:flex;gap:6px"><a class="btn" style="display:grid;place-items:center;text-decoration:none;min-width:0" href="https://lale-kahvesi.vercel.app/destek" target="_blank" rel="noopener">Destek</a><a class="btn" style="display:grid;place-items:center;text-decoration:none;min-width:0;background:#6a3a1c" href="https://lale-kahvesi.vercel.app/privacy" target="_blank" rel="noopener">Gizlilik</a></span></div>
       <h3>DİĞER</h3>
       <div class="row"><div><b>Baştan başla</b><span>Tüm şehirlerdeki ilerleme silinir</span></div><button id="reset">Sıfırla</button></div>`;
@@ -511,14 +520,14 @@ function openOffice(kind){
   $('#card').innerHTML='<button class="x" id="close" aria-label="Kapat">✕</button>'+h+`<button class="close" id="close">Kapat</button>`;$('#sheet').hidden=false;$('#card').scrollTop=0;
 }
 function closeOffice(){officeOpen=null;$('#sheet').hidden=true}
-function order(t,free){const p=PR[t].pack;if(!free){if(S.money<p.c)return false;S.money-=p.c;S.ds.exp+=p.c;S.pend.push(t)}spawnCourier(t);return true}
+function order(t,free){const p=PR[t].pack;if(!free){if(S.money<p.c)return false;S.money-=p.c;S.ds.exp+=p.c;S.pend.push(t);S.ordered=1}spawnCourier(t);return true}
 $('#card').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;actx();
   if(b.id==='close')return closeOffice();
   if(b.dataset.ct){const ct=CT(),k=b.dataset.ct,v=b.dataset.v;ct[k]=k==='fixed'?v==='true':k==='size'?+v:v;G.ctrl=ct;store();beep(700,.05);openOffice('ayar');return}
   if(b.id==='vib'){G.noVib=!G.noVib;store();b.textContent=G.noVib?'Kapalı':'Açık';buzz(30);return}
   if(b.id==='mute'){G.mute=!G.mute;store();b.textContent=G.mute?'Kapalı':'Açık';$('#snd').textContent='Ses: '+(G.mute?'Kapalı':'Açık');return}
-  if(b.id==='nmSave'){const v=$('#nm').value.trim().slice(0,20);G.name=v||'Lale Kahvesi';document.title=G.name;store();toast('Kafenin adı: '+G.name);return}
+  if(b.id==='nmSave'){const v=$('#nm').value.trim().slice(0,20);S.name=v||'Lale Kahvesi';document.title=nm();$('#tName').textContent=nm();store();toast(CITY.n+' şubesinin adı: '+nm());openOffice('ayar');return}
   if(b.id==='reset'){if(b.dataset.sure){try{localStorage.removeItem(GKEY)}catch(e){}location.reload()}else{b.dataset.sure=1;b.textContent='Emin misin?'}return}
   const c=+b.dataset.c;if(S.money<c)return;
   if(b.dataset.up){S.up[b.dataset.up]++;S.money-=c;ev('upg')}
@@ -593,7 +602,7 @@ function renderSummary(){
   const lows=products().filter(t=>S.inv[t]<PR[t].pack.n*.3).map(t=>`<div class="row warn"><div><b>${PR[t].n} azalıyor</b><span>Depoda ${S.inv[t]} ${PR[t].pack.u} kaldı · bilgisayardan sipariş ver</span></div></div>`).join('');
   $('#sumCard').innerHTML=`<button class="handle" id="hdl"><i></i>${sumMin?'▲ Gün özetini aç':'▼ Aşağı indir, dükkanı dolaş'}</button>
    <div style="display:${sumMin?'flex':'none'};align-items:center;gap:8px"><b style="flex:1;color:#b8361a">${S.day}. gün kapandı · Kâr ${net<0?'-':''}${fmt(Math.abs(net))} ₺</b><button class="btn" data-nd="1" style="background:#b8361a">Güne başla</button></div>
-   <div class="body"><h2>${S.day}. gün kapandı</h2><p class="sub">${esc(G.name)} · ${esc(CITY.n)} · 22:00</p>
+   <div class="body"><h2>${S.day}. gün kapandı</h2><p class="sub">${esc(nm())} · ${esc(CITY.n)} · 22:00</p>
     <div class="row"><div><b>Satışlar</b><span>${d.cust} müşteri${has('drive')?`, ${d.car} araba`:''}</span></div><b>${fmt(d.inc)} ₺</b></div>
     <div class="row"><div><b>Bahşişler</b></div><b>${fmt(d.tip)} ₺</b></div>
     <div class="row"><div><b>Malzeme gideri</b></div><b>${d.exp?'-':''}${fmt(d.exp)} ₺</b></div>
@@ -627,7 +636,7 @@ let mapSel=null;
 function openMap(){
   if(!canExpand()&&Object.keys(G.c).length<2){toast(`Haritayı açmak için dükkanı tamamen geliştir (${done()}/${ZD.length})`,2400);return}
   $('#map').hidden=false;const owned=Object.keys(G.c);
-  $('#mapSub').textContent=`${owned.length}/7 bölgede ${G.name} var · kasada ${fmt(S.money)} ₺`;
+  $('#mapSub').textContent=`${owned.length}/7 bölgede şuben var · kasada ${fmt(S.money)} ₺`;
   const pts=OUT.map(([a,b])=>MX(b).toFixed(1)+','+MY(a).toFixed(1)).join(' ');
   const svg=`<svg viewBox="0 0 980 420" role="img" aria-label="Türkiye haritası, 7 bölge"><rect width="980" height="420" fill="#5fa8c9"/><polygon points="${pts}" fill="#f0d6a0" stroke="#8a5a10" stroke-width="3" stroke-linejoin="round"/>`+
     CITIES.map(c=>{const x=MX(c.lo),y=MY(c.la),own=!!G.c[c.id],cur=c.id===G.cur,sel=mapSel===c.id,done2=own&&(G.c[c.id].un||[]).length>=ZD.length;
@@ -640,8 +649,8 @@ function mapPanel(){
   const c=CITIES.find(c=>c.id===mapSel),p=$('#mpanel');
   if(!c){p.innerHTML=`<div><b>Bölge seç</b><span>Her bölgenin kendine özgü bir özelliği var. Kırmızılar senin şubelerin.</span></div>`;return}
   const own=!!G.c[c.id],cur=c.id===G.cur,cost2=cityCost(c);
-  if(cur)p.innerHTML=`<div><b>${esc(c.n)}</b><span>Şu an buradasın · ${esc(c.perk)}</span></div>`;
-  else if(own){const b=G.c[c.id],dv=branchDaily(b);p.innerHTML=`<div><b>${esc(c.n)}</b><span>Her gün sonu kasana <b style="display:inline;font-size:inherit;color:#2d7a2f">+${fmt(dv)} ₺</b> ekliyor${(b.staff||{}).kasiyer?'':' · kasiyer alırsan 3 katı'} · ${zDone(c.id)}/${zTotal(c.id)} alan</span></div><button class="btn" data-go="${c.id}">Şubeye git</button>`}
+  if(cur)p.innerHTML=`<div><b>${esc(bName(c.id))} · ${esc(c.n)}</b><span>Şu an buradasın · ${esc(c.perk)}</span></div>`;
+  else if(own){const b=G.c[c.id],dv=branchDaily(b);p.innerHTML=`<div><b>${esc(bName(c.id))} · ${esc(c.n)}</b><span>Her gün sonu kasana <b style="display:inline;font-size:inherit;color:#2d7a2f">+${fmt(dv)} ₺</b> ekliyor${(b.staff||{}).kasiyer?'':' · kasiyer alırsan 3 katı'} · ${zDone(c.id)}/${zTotal(c.id)} alan</span></div><button class="btn" data-go="${c.id}">Şubeye git</button>`}
   else p.innerHTML=canExpand()?`<div><b>${esc(c.n)}</b><span>${esc(c.perk)}</span></div><button class="btn" data-open="${c.id}" ${S.money<cost2?'disabled':''}>Aç · ${fmt(cost2)} ₺</button>`:`<div><b>${esc(c.n)}</b><span>${esc(c.perk)} · Yeni bölge için önce tüm şubelerini tamamla: ${unfinished().map(id=>cityName(id)+' '+zDone(id)+'/'+zTotal(id)).join(', ')}</span></div>`;
 }
 $('#mapBtn').addEventListener('click',()=>{actx();openMap()});
@@ -846,7 +855,7 @@ function drawFloor(){
   wallPattern();
   poly([P(0,-4,2.1),P(BX,-4,2.1),P(BX,-4,2.25),P(0,-4,2.25)],'#e8b04a');poly([P(0,-4,2.1),P(0,BY,2.1),P(0,BY,2.25),P(0,-4,2.25)],'#e8b04a');
   for(const y of LY.windows){const a=P(0,y,1.9),b=P(0,y+1.6,1.9),c=P(0,y+1.6,.9),d=P(0,y,.9);poly([a,b,c,d],closed?'#1a2a50':'#bfe6f5');poly([a,b,c,d],null,'#fff',3)}
-  const tb=P(...LY.sign);ctx.font='800 18px "Baloo 2",sans-serif';const tw=Math.max(132,ctx.measureText(G.name).width+30);ctx.fillStyle=TH.sign;ctx.beginPath();ctx.roundRect(tb[0]-tw/2,tb[1]-34,tw,40,10);ctx.fill();text(G.name,tb[0],tb[1]-13,18,'#ffe9b0','#6b1a08');text(IZ?'Boyozcu · İzmir':CITY.n+' · '+CITY.r,tb[0],tb[1]+2,11,'#fff','#6b1a08');
+  const tb=P(...LY.sign);ctx.font='800 18px "Baloo 2",sans-serif';const tw=Math.max(132,ctx.measureText(nm()).width+30);ctx.fillStyle=TH.sign;ctx.beginPath();ctx.roundRect(tb[0]-tw/2,tb[1]-34,tw,40,10);ctx.fill();text(nm(),tb[0],tb[1]-13,18,'#ffe9b0','#6b1a08');text(IZ?'Boyozcu · İzmir':CITY.n+' · '+CITY.r,tb[0],tb[1]+2,11,'#fff','#6b1a08');
   if(hasD('hali')){const [kx,ky,kw,kd]=LY.kilim;rect(kx,ky,kw,kd,'#9a2a1a');rect(kx+.25,ky+.25,kw-.5,kd-.5,'#c94f3a');for(let x=kx+.5;x<kx+kw-.9;x+=1.1)for(let y=ky+.55;y<ky+kd-.9;y+=1.1)dia(P(x+.5,y+.5),9,(Math.round(x+y)%2)?'#e8b04a':'#2e6f8e')}
   if(hasD('cini')){const [c0,c1]=LY.cini,a=P(0,c0,1.75),b=P(0,c1,1.75),c=P(0,c1,.75),d=P(0,c0,.75);poly([a,b,c,d],'#fff');for(let y=c0+.1;y<c1-.1;y+=.5)for(let z=.85;z<1.7;z+=.4){dia(P(0,y+.25,z+.2),7,'#2a5fa8');dia(P(0,y+.25,z+.2),3,'#c94f3a')}poly([a,b,c,d],null,'#e8b04a',3)}
   for(const m of MATS){if(m.need&&!has(m.need))continue;rect(m.x-.6,m.y-.5,1.2,1,m.id==='pc'?'#2e6f8e':'#b8361a');poly([P(m.x-.45,m.y-.35),P(m.x+.45,m.y-.35),P(m.x+.45,m.y+.35),P(m.x-.45,m.y+.35)],null,'#e8b04a',2);const tp=P(m.x,m.y);text(m.l,tp[0],tp[1]+5,11,'#ffe9b0')}
@@ -1038,7 +1047,7 @@ if(S.mi===2)TB[0].dirty=3;
 S.pend.forEach(t=>order(t,true));
 if(S.dayT>=DAYLEN){closed=true;summaryShown=true;renderSummary()}
 if(G.cur!=='istanbul'&&S.day===1&&S.dayT<1){$('#tSub').textContent=CITY.n+' · '+CITY.perk}
-$('#tName').textContent=G.name;$('#tSub').textContent=CITY.n+' şubesi · '+S.day+'. gün';$('#snd').textContent='Ses: '+(G.mute?'Kapalı':'Açık');
+$('#tName').textContent=nm();$('#tSub').textContent=CITY.n+' şubesi · '+S.day+'. gün';$('#snd').textContent='Ses: '+(G.mute?'Kapalı':'Açık');
 $('#play').addEventListener('click',()=>{actx();$('#title').hidden=true;paused=false;last=performance.now();beep(660,.1);setTimeout(()=>beep(990,.15),90)});
 $('#tSet').addEventListener('click',()=>{actx();openOffice('ayar')});
 $('#snd').addEventListener('click',()=>{G.mute=!G.mute;store();$('#snd').textContent='Ses: '+(G.mute?'Kapalı':'Açık')});
