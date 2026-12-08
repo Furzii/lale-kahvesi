@@ -1355,7 +1355,7 @@ function macUpdate(dt){if(!macOn())return;
   if(S.tvBrk)return;
   if(MT.end>0){MT.end-=dt;if(MT.end<=0){MT.min=0;MT.h=0;MT.a=0;macWhistle(1)}return}
   const pm=MT.min;MT.min+=dt/1.3;
-  if(Math.floor(MT.min)>Math.floor(pm)&&MT.min>2&&Math.random()<.035){macGoal(Math.random()<homeP())}
+  if(Math.floor(MT.min)>Math.floor(pm)&&MT.min>2&&Math.random()<.028){macGoal(Math.random()<homeP())}
   if(MT.min>=90){MT.min=90;MT.end=18;macWhistle(3);macFull()}
   if(dist(player.x,player.y,LY.mac.gx,7)<9||inMac(player.x,player.y)){MT.clap-=dt;if(MT.clap<=0&&macGroups().length){MT.clap=7+Math.random()*6;macChant()}}}
 function macGoal(home){const gs=macGroups();if(home){MT.h++;MT.cel=3.2;crowdBoost(1);for(const t of gs){const g=t.occ;g.goal=(g.goal||0)+Math.round(g.members.length*3*kaz());float(t.x,t.y,'GOOOL!','#ffe17a');g.members.forEach(c=>c.jump=2.4+Math.random()*.6)}
@@ -1382,7 +1382,7 @@ function brkPads(){if(!TR)return[];const L=(S.brk||[]).map(i=>TB[i]).filter(Bool
 function brkUpdate(dt){for(const p of brkPads()){if(Math.abs(player.x-p.x)<.5&&Math.abs(player.y-p.y)<.5&&S.money>0){const o=padPaid[p.key]||(padPaid[p.key]={paid:0});
   payInto(o,dt,p.c,()=>{o.paid=0;if(p.tv){S.tvBrk=0;MT.min=0;MT.h=0;MT.a=0;MT.end=0;macWhistle(1)}else S.brk=S.brk.filter(i=>i!==p.t.i);S.ds.exp+=p.c;float(p.x,p.y,p.tv?'Yeni ekran takıldı':'Masa tamir edildi','#9eff7a');beep(660,.12);setTimeout(()=>beep(990,.15),90);buzz(25);store()})}}}
 /* kupon */
-const ODDS={r:{'1':2.4,'0':3.9,'2':2.4},g:{ust:1.5,alt:2.25}},KPL={r:{'1':'Bordo-mavi kazanır','0':'Berabere','2':'Rakip kazanır'},g:{ust:'2,5 gol üstü','alt':'2,5 gol altı'}};
+const ODDS={r:{'1':2.5,'0':3.4,'2':2.5},g:{ust:2.05,alt:1.65}},KPL={r:{'1':'Bordo-mavi kazanır','0':'Berabere','2':'Rakip kazanır'},g:{ust:'2,5 gol üstü','alt':'2,5 gol altı'}};
 let kpSel={r:null,g:null,st:100};
 const kpOpen=()=>MT.end>0||MT.min<20;
 const kpOdd=p=>Math.round(((p.r?ODDS.r[p.r]:1)*(p.g?ODDS.g[p.g]:1))*100)/100;
